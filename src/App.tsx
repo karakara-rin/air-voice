@@ -393,24 +393,24 @@ export default function App() {
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col">
       {/* Toast (macOS HUD style) */}
       {toast && (
-        <div className="animate-toast-in fixed bottom-5 right-5 z-50 bg-[#1C1C1E]/95 backdrop-blur-xl text-white text-[12px] font-medium px-3.5 py-2 rounded-xl shadow-[0_10px_28px_rgba(0,0,0,0.2)] border border-white/10">
+        <div className="animate-toast-in fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 max-w-sm sm:max-w-md mx-auto sm:mx-0 text-center sm:text-left bg-[#1C1C1E]/95 backdrop-blur-xl text-white text-[12px] font-medium px-3.5 py-2 rounded-xl shadow-[0_10px_28px_rgba(0,0,0,0.2)] border border-white/10">
           {toast}
         </div>
       )}
 
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-30 border-b border-black/[0.07] bg-white/80 backdrop-blur-xl">
-        <div className="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-3xl lg:max-w-4xl mx-auto px-3.5 sm:px-6 min-h-14 py-2 sm:py-0 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#1D1D1F] to-[#3A3A3C] flex items-center justify-center text-white shadow-[0_2px_6px_rgba(0,0,0,0.16)]">
+            <div className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#1D1D1F] to-[#3A3A3C] flex items-center justify-center text-white shadow-[0_2px_6px_rgba(0,0,0,0.16)] shrink-0">
               <AudioLines className="w-4 h-4" />
             </div>
             <div className="flex items-center gap-2">
-              <h1 className="text-[15px] font-semibold tracking-tight text-[#1D1D1F]">
+              <h1 className="text-[15px] font-semibold tracking-tight text-[#1D1D1F] whitespace-nowrap">
                 Air Voice
               </h1>
               <span
-                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-medium ${
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-medium whitespace-nowrap ${
                   isRecording
                     ? "bg-[#FF3B30]/12 text-[#D70015]"
                     : isBusy
@@ -450,16 +450,16 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="inline-flex items-center bg-black/[0.05] p-[3px] rounded-[10px]">
+          <nav className="flex sm:inline-flex w-full sm:w-auto items-center bg-black/[0.05] p-[3px] rounded-[10px]">
             <button
               onClick={() => setTab("history")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium cursor-pointer transition-all ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "history"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
               }`}
             >
-              <History className="w-3.5 h-3.5" />
+              <History className="w-3.5 h-3.5 shrink-0" />
               履歴
               {history.length > 0 && (
                 <span className="text-[10.5px] text-[#86868B] tabular-nums">
@@ -469,13 +469,13 @@ export default function App() {
             </button>
             <button
               onClick={() => setTab("dictionary")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium cursor-pointer transition-all ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "dictionary"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
               }`}
             >
-              <BookText className="w-3.5 h-3.5" />
+              <BookText className="w-3.5 h-3.5 shrink-0" />
               辞書
               {dictionary.length > 0 && (
                 <span className="text-[10.5px] text-[#86868B] tabular-nums">
@@ -485,13 +485,13 @@ export default function App() {
             </button>
             <button
               onClick={() => setTab("settings")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium cursor-pointer transition-all ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "settings"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
               }`}
             >
-              <Settings className="w-3.5 h-3.5" />
+              <Settings className="w-3.5 h-3.5 shrink-0" />
               設定
             </button>
           </nav>
@@ -499,17 +499,17 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-3xl w-full mx-auto px-6 py-5 space-y-5">
+      <main className="flex-1 max-w-3xl lg:max-w-4xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
         {/* Voice Control Studio Card */}
-        <section className="rounded-2xl border border-black/[0.07] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] p-4 space-y-3.5">
+        <section className="rounded-2xl border border-black/[0.07] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] p-3.5 sm:p-4 space-y-3.5">
           {/* Mode Selector & Hotkey Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center bg-[#F5F5F7] p-[3px] rounded-[10px] border border-black/[0.04]">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-4 sm:inline-flex w-full sm:w-auto items-center bg-[#F5F5F7] p-[3px] rounded-[10px] border border-black/[0.04]">
               {(Object.keys(TONE_LABELS) as ToneMode[]).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => handleToneChange(mode)}
-                  className={`px-3 py-1 rounded-[7px] text-[12px] font-medium transition-all cursor-pointer ${
+                  className={`px-2 sm:px-3 py-1 rounded-[7px] text-[11.5px] sm:text-[12px] font-medium whitespace-nowrap text-center transition-all cursor-pointer ${
                     settings.tone_mode === mode
                       ? "bg-white text-[#1D1D1F] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                       : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -530,7 +530,7 @@ export default function App() {
 
           {/* Live Stage Bar */}
           <div
-            className={`rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+            className={`rounded-xl px-3 sm:px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition-colors ${
               isRecording
                 ? "bg-[#FFF5F5] border border-[#FF3B30]/20"
                 : isBusy
@@ -542,15 +542,15 @@ export default function App() {
           >
             {isRecording ? (
               <>
-                <div className="flex items-center gap-3">
-                  <div className="relative flex items-center justify-center w-3 h-3">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="relative flex items-center justify-center w-3 h-3 shrink-0">
                     <span className="absolute inset-0 rounded-full bg-[#FF3B30] animate-pulse-ring" />
                     <span className="relative w-2.5 h-2.5 rounded-full bg-[#FF3B30]" />
                   </div>
-                  <span className="text-[12.5px] font-semibold text-[#D70015] tabular-nums">
+                  <span className="text-[12.5px] font-semibold text-[#D70015] tabular-nums shrink-0">
                     {formatTimer(elapsedSec)}
                   </span>
-                  <div className="flex items-center gap-[3px] h-5 px-1">
+                  <div className="flex items-center gap-[3px] h-5 px-1 overflow-hidden">
                     {waveBars.map((v, idx) => (
                       <span
                         key={idx}
@@ -559,12 +559,12 @@ export default function App() {
                       />
                     ))}
                   </div>
-                  <span className="text-[11.5px] text-[#6E6E73] hidden sm:inline">
+                  <span className="text-[11.5px] text-[#6E6E73] hidden sm:inline whitespace-nowrap">
                     話しかけてください
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 ml-auto">
+                <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:ml-auto shrink-0">
                   <button
                     onClick={handleCancelPipeline}
                     title="録音を破棄して中止 (Esc)"
@@ -584,9 +584,9 @@ export default function App() {
               </>
             ) : isBusy ? (
               <>
-                <div className="flex items-center gap-3 flex-1 min-w-[200px]">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
                   <RefreshCw className="w-4 h-4 text-[#007AFF] animate-spin shrink-0" />
-                  <div className="flex-1 max-w-xs space-y-1">
+                  <div className="flex-1 max-w-xs space-y-1 min-w-0">
                     <div className="text-[12px] font-medium text-[#0066D6]">
                       {status === "transcribing"
                         ? "音声を文字起こし中..."
@@ -600,7 +600,7 @@ export default function App() {
                 <button
                   onClick={handleCancelPipeline}
                   title="処理を中断してキャンセル (Esc)"
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-black/[0.04] border border-black/[0.1] text-[#6E6E73] hover:text-[#FF3B30] text-[12px] font-medium transition-colors cursor-pointer ml-auto"
+                  className="flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-black/[0.04] border border-black/[0.1] text-[#6E6E73] hover:text-[#FF3B30] text-[12px] font-medium transition-colors cursor-pointer w-full sm:w-auto sm:ml-auto shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                   中断
@@ -608,12 +608,12 @@ export default function App() {
               </>
             ) : (
               <>
-                <div className="flex items-center gap-2 min-w-0 flex-1">
+                <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
                   {status === "error" && statusMessage ? (
                     <>
-                      <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0" />
+                      <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0 mt-0.5 sm:mt-0" />
                       <span
-                        className="text-[12px] text-[#D70015] truncate"
+                        className="text-[12px] text-[#D70015] break-words sm:truncate"
                         title={statusMessage}
                       >
                         {statusMessage}
@@ -621,8 +621,8 @@ export default function App() {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
-                      <span className="text-[12px] text-[#6E6E73] truncate">
+                      <Sparkles className="w-3.5 h-3.5 text-[#86868B] shrink-0 mt-0.5 sm:mt-0" />
+                      <span className="text-[12px] text-[#6E6E73] leading-relaxed sm:truncate">
                         どのアプリからでも{" "}
                         <span className="font-medium text-[#1D1D1F]">{settings.hotkey}</span>{" "}
                         で音声入力（録音中・処理中は Esc で中止可）
@@ -633,7 +633,7 @@ export default function App() {
 
                 <button
                   onClick={handleToggleRecord}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white text-[12px] font-medium shadow-[0_1px_2px_rgba(0,122,255,0.25)] transition-colors cursor-pointer shrink-0 ml-auto"
+                  className="flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white text-[12px] font-medium shadow-[0_1px_2px_rgba(0,122,255,0.25)] transition-colors cursor-pointer shrink-0 w-full sm:w-auto sm:ml-auto"
                 >
                   <Mic className="w-3.5 h-3.5" />
                   テスト録音
@@ -645,12 +645,12 @@ export default function App() {
 
         {/* Quick 1-Key Onboarding Banner */}
         {missingRequiredKey && (
-          <div className="rounded-2xl border border-[#007AFF]/20 bg-white p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-3">
+          <div className="rounded-2xl border border-[#007AFF]/20 bg-white p-3.5 sm:p-4 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-3">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-xl bg-[#007AFF]/10 flex items-center justify-center text-[#007AFF] shrink-0 mt-0.5">
                 <KeyRound className="w-4 h-4" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-[13px] font-semibold text-[#1D1D1F]">
                   Groq API キーを設定して始める
                 </h2>
@@ -659,18 +659,18 @@ export default function App() {
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="password"
                 value={quickGroqKey}
                 onChange={(e) => setQuickGroqKey(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleQuickGroqSave()}
                 placeholder="gsk_..."
-                className="flex-1 bg-[#F5F5F7] border border-black/[0.1] rounded-lg px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+                className="flex-1 min-w-0 bg-[#F5F5F7] border border-black/[0.1] rounded-lg px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
               />
               <button
                 onClick={handleQuickGroqSave}
-                className="px-4 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white font-medium text-[12px] transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white font-medium text-[12px] transition-colors cursor-pointer shrink-0 w-full sm:w-auto"
               >
                 保存して開始
               </button>
@@ -683,7 +683,7 @@ export default function App() {
           <section className="space-y-3.5">
             {history.length > 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="relative flex-1 min-w-[180px]">
+                <div className="relative w-full sm:flex-1 sm:min-w-[180px]">
                   <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     value={historyQuery}
@@ -693,12 +693,12 @@ export default function App() {
                   />
                 </div>
 
-                <div className="flex items-center gap-1 bg-black/[0.04] p-[3px] rounded-xl">
+                <div className="flex items-center gap-1 bg-black/[0.04] p-[3px] rounded-xl max-w-full overflow-x-auto">
                   {(["all", "chat", "email", "memo", "raw"] as const).map((m) => (
                     <button
                       key={m}
                       onClick={() => setHistoryModeFilter(m)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                         historyModeFilter === m
                           ? "bg-white text-[#1D1D1F] shadow-xs"
                           : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -710,16 +710,16 @@ export default function App() {
                 </div>
 
                 {confirmClearAll ? (
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 ml-auto sm:ml-0">
                     <button
                       onClick={handleClearHistory}
-                      className="px-2.5 py-1 rounded-lg bg-[#FF3B30] hover:bg-[#E0352B] text-white text-[11px] font-medium cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#FF3B30] hover:bg-[#E0352B] text-white text-[11px] font-medium cursor-pointer whitespace-nowrap"
                     >
                       本当に全削除
                     </button>
                     <button
                       onClick={() => setConfirmClearAll(false)}
-                      className="px-2 py-1 rounded-lg bg-black/[0.06] text-[#6E6E73] text-[11px] cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-black/[0.06] text-[#6E6E73] text-[11px] cursor-pointer whitespace-nowrap"
                     >
                       戻る
                     </button>
@@ -727,7 +727,7 @@ export default function App() {
                 ) : (
                   <button
                     onClick={() => setConfirmClearAll(true)}
-                    className="text-[11.5px] text-[#6E6E73] hover:text-[#FF3B30] flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-black/[0.04] transition-colors cursor-pointer"
+                    className="text-[11.5px] text-[#6E6E73] hover:text-[#FF3B30] flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-black/[0.04] transition-colors cursor-pointer ml-auto sm:ml-0 whitespace-nowrap"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     全削除
@@ -737,7 +737,7 @@ export default function App() {
             )}
 
             {history.length === 0 ? (
-              <div className="rounded-2xl border border-black/[0.07] bg-white px-6 py-14 text-center space-y-3 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
+              <div className="rounded-2xl border border-black/[0.07] bg-white px-5 sm:px-6 py-12 sm:py-14 text-center space-y-3 shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
                 <div className="w-11 h-11 rounded-2xl bg-[#F5F5F7] border border-black/[0.05] flex items-center justify-center mx-auto text-[#6E6E73]">
                   <Mic className="w-5 h-5" />
                 </div>
@@ -763,38 +763,38 @@ export default function App() {
                 {filteredHistory.map((item) => (
                   <article
                     key={item.id}
-                    className="group rounded-2xl border border-black/[0.07] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.05)] transition-shadow space-y-3"
+                    className="group rounded-2xl border border-black/[0.07] bg-white p-3.5 sm:p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.05)] transition-shadow space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73]">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                         <span
-                          className={`px-2 py-0.5 rounded-md font-medium ${MODE_BADGE_STYLES[item.mode]}`}
+                          className={`px-2 py-0.5 rounded-md font-medium whitespace-nowrap ${MODE_BADGE_STYLES[item.mode]}`}
                         >
                           {TONE_LABELS[item.mode]}
                         </span>
                         {item.created_at && (
-                          <span className="text-[#86868B] tabular-nums">
+                          <span className="text-[#86868B] tabular-nums whitespace-nowrap">
                             {formatTimestamp(item.created_at)}
                           </span>
                         )}
                         <span className="text-[#AEAEB2]">·</span>
-                        <span className="tabular-nums text-[#86868B]">
+                        <span className="tabular-nums text-[#86868B] whitespace-nowrap">
                           STT {item.stt_ms}ms / 整形 {item.format_ms}ms
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                         <button
                           onClick={() =>
                             setExpandedRaw((p) => ({ ...p, [item.id]: !p[item.id] }))
                           }
-                          className="px-2 py-1 rounded-md text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/[0.04] transition-colors cursor-pointer"
+                          className="px-2 py-1 rounded-md text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/[0.04] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           {expandedRaw[item.id] ? "原文を隠す" : "原文"}
                         </button>
                         <button
                           onClick={() => handleCopy(item.id, item.formatted_text)}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F5F5F7] hover:bg-black/[0.08] text-[#1D1D1F] font-medium transition-colors cursor-pointer"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F5F5F7] hover:bg-black/[0.08] text-[#1D1D1F] font-medium transition-colors cursor-pointer whitespace-nowrap"
                         >
                           {copiedId === item.id ? (
                             <>
@@ -818,12 +818,12 @@ export default function App() {
                       </div>
                     </div>
 
-                    <p className="text-[14px] text-[#1D1D1F] whitespace-pre-wrap leading-[1.7]">
+                    <p className="text-[14px] text-[#1D1D1F] whitespace-pre-wrap break-words leading-[1.7]">
                       {item.formatted_text}
                     </p>
 
                     {expandedRaw[item.id] && (
-                      <div className="rounded-xl bg-[#F8F8FA] border border-black/[0.05] p-3 text-[12px] text-[#6E6E73] leading-relaxed">
+                      <div className="rounded-xl bg-[#F8F8FA] border border-black/[0.05] p-3 text-[12px] text-[#6E6E73] leading-relaxed break-words">
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-[#86868B] block mb-1">
                           STT 原文
                         </span>
@@ -857,39 +857,39 @@ export default function App() {
         {/* TAB 2: DICTIONARY */}
         {tab === "dictionary" && (
           <section className="space-y-5">
-            <div className="rounded-2xl border border-black/[0.07] bg-white p-4 shadow-[0_1px_4px_rgba(0,0,0,0.02)] space-y-3">
-              <div className="flex items-center justify-between">
+            <div className="rounded-2xl border border-black/[0.07] bg-white p-3.5 sm:p-4 shadow-[0_1px_4px_rgba(0,0,0,0.02)] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <h2 className="text-[13px] font-semibold text-[#1D1D1F]">単語を追加</h2>
                 <span className="text-[11px] text-[#86868B]">
                   Whisper と LLM 整形の両方に反映
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                 <input
                   value={newWord}
                   onChange={(e) => setNewWord(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleAddDictionary()}
                   placeholder="表記（例: Tauri / GroupKFold）"
-                  className="bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+                  className="min-w-0 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
                 />
                 <input
                   value={newReading}
                   onChange={(e) => setNewReading(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleAddDictionary()}
                   placeholder="読み・誤認識例（例: タウリ）"
-                  className="bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+                  className="min-w-0 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
                 />
-                <div className="flex gap-2">
+                <div className="flex gap-2 sm:col-span-2 md:col-span-1">
                   <input
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleAddDictionary()}
                     placeholder="補足（任意）"
-                    className="flex-1 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+                    className="flex-1 min-w-0 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[13px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
                   />
                   <button
                     onClick={handleAddDictionary}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white font-medium text-[12px] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                    className="px-3.5 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white font-medium text-[12px] flex items-center gap-1 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     追加
@@ -899,7 +899,7 @@ export default function App() {
             </div>
 
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-3 px-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <h2 className="text-[13px] font-semibold text-[#1D1D1F]">
                   登録済み
                   <span className="ml-1.5 font-normal text-[#6E6E73] tabular-nums">
@@ -907,7 +907,7 @@ export default function App() {
                   </span>
                 </h2>
                 {dictionary.length > 0 && (
-                  <div className="relative w-56">
+                  <div className="relative w-full sm:w-56">
                     <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       value={dictQuery}
@@ -920,7 +920,7 @@ export default function App() {
               </div>
 
               {dictionary.length === 0 ? (
-                <div className="rounded-2xl border border-black/[0.07] bg-white py-12 text-center shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
+                <div className="rounded-2xl border border-black/[0.07] bg-white px-4 py-12 text-center shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
                   <p className="text-[13px] font-medium text-[#1D1D1F]">辞書はまだ空です</p>
                   <p className="text-[12px] text-[#6E6E73] mt-1">
                     よく使う技術用語・人名・サービス名を追加すると認識精度が上がります。
@@ -935,23 +935,27 @@ export default function App() {
                   {filteredDictionary.map((entry) => (
                     <div
                       key={entry.id}
-                      className="group flex items-center justify-between px-4 py-3 hover:bg-[#F8F8FA] transition-colors first:rounded-t-2xl last:rounded-b-2xl"
+                      className="group flex items-center justify-between gap-2 px-3.5 sm:px-4 py-3 hover:bg-[#F8F8FA] transition-colors first:rounded-t-2xl last:rounded-b-2xl"
                     >
-                      <div className="flex flex-wrap items-center gap-2 text-[13px]">
-                        <span className="font-semibold text-[#1D1D1F]">{entry.word}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-[13px] min-w-0 flex-1">
+                        <span className="font-semibold text-[#1D1D1F] break-words">
+                          {entry.word}
+                        </span>
                         {entry.reading && (
-                          <span className="px-2 py-0.5 rounded-md bg-[#F5F5F7] text-[#6E6E73] text-[11.5px]">
+                          <span className="px-2 py-0.5 rounded-md bg-[#F5F5F7] text-[#6E6E73] text-[11.5px] break-words">
                             {entry.reading}
                           </span>
                         )}
                         {entry.note && (
-                          <span className="text-[#86868B] text-[12px]">{entry.note}</span>
+                          <span className="text-[#86868B] text-[12px] break-words">
+                            {entry.note}
+                          </span>
                         )}
                       </div>
                       <button
                         onClick={() => handleDeleteDictionary(entry.id)}
                         title="削除"
-                        className="p-1.5 rounded-lg text-[#AEAEB2] hover:text-[#FF3B30] hover:bg-[#FF3B30]/10 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#AEAEB2] hover:text-[#FF3B30] hover:bg-[#FF3B30]/10 transition-colors cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1003,11 +1007,11 @@ export default function App() {
                 ).map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 sm:px-4 py-3"
                   >
                     <div className="flex items-center gap-2 sm:w-44 shrink-0">
                       <span
-                        className={`w-2 h-2 rounded-full ${
+                        className={`w-2 h-2 rounded-full shrink-0 ${
                           item.active ? "bg-[#34C759]" : "bg-black/[0.15]"
                         }`}
                       />
@@ -1015,18 +1019,18 @@ export default function App() {
                         {item.label}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 flex-1 sm:max-w-sm">
+                    <div className="flex items-center gap-2 flex-1 sm:max-w-sm min-w-0">
                       <input
                         type="password"
                         value={item.value}
                         onChange={(e) => item.setValue(e.target.value)}
                         placeholder={item.active ? "変更する場合のみ入力" : item.placeholder}
-                        className="flex-1 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-2.5 py-1.5 text-[12px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+                        className="flex-1 min-w-0 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-2.5 py-1.5 text-[12px] text-[#1D1D1F] placeholder:text-[#86868B] focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
                       />
                       {item.active && (
                         <button
                           onClick={() => handleClearKey(item.id)}
-                          className="text-[12px] text-[#FF3B30] hover:bg-[#FF3B30]/10 px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                          className="text-[12px] text-[#FF3B30] hover:bg-[#FF3B30]/10 px-2 py-1 rounded-lg transition-colors cursor-pointer shrink-0"
                         >
                           削除
                         </button>
@@ -1034,13 +1038,13 @@ export default function App() {
                     </div>
                   </div>
                 ))}
-                <div className="flex items-center justify-between px-4 py-3 bg-[#F8F8FA] rounded-b-2xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 sm:px-4 py-3 bg-[#F8F8FA] rounded-b-2xl">
                   <span className="text-[11px] text-[#86868B]">
                     OS の資格情報ストアに安全に保存されます
                   </span>
                   <button
                     onClick={handleSaveKeys}
-                    className="px-4 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white font-medium text-[12px] transition-colors cursor-pointer"
+                    className="px-4 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white font-medium text-[12px] transition-colors cursor-pointer w-full sm:w-auto shrink-0"
                   >
                     APIキーを保存
                   </button>
@@ -1062,8 +1066,8 @@ export default function App() {
                 </h2>
               </div>
               <div className="rounded-2xl border border-black/[0.07] bg-white divide-y divide-black/[0.05] shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
-                <div className="flex items-center justify-between gap-4 px-4 py-3">
-                  <div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-4 py-3">
+                  <div className="min-w-0">
                     <label className="text-[13px] font-medium text-[#1D1D1F] block">
                       STT（音声認識）プロバイダ
                     </label>
@@ -1080,14 +1084,14 @@ export default function App() {
                         "STTプロバイダを更新しました"
                       );
                     }}
-                    className="bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF]"
+                    className="w-full sm:w-auto bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF] shrink-0"
                   >
                     <option value="groq">Groq Whisper（最速・低価格）</option>
                     <option value="open_ai">OpenAI Whisper</option>
                   </select>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-4 py-3">
                   <label className="text-[13px] font-medium text-[#1D1D1F]">STT モデル</label>
                   <select
                     value={settings.stt_model}
@@ -1097,7 +1101,7 @@ export default function App() {
                         "STTモデルを更新しました"
                       )
                     }
-                    className="bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF]"
+                    className="w-full sm:w-auto bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF] shrink-0"
                   >
                     {STT_MODELS[settings.stt_provider].map((m) => (
                       <option key={m.value} value={m.value}>
@@ -1107,8 +1111,8 @@ export default function App() {
                   </select>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 px-4 py-3">
-                  <div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-4 py-3">
+                  <div className="min-w-0">
                     <label className="text-[13px] font-medium text-[#1D1D1F] block">
                       LLM（日本語整形）プロバイダ
                     </label>
@@ -1125,7 +1129,7 @@ export default function App() {
                         "LLMプロバイダを更新しました"
                       );
                     }}
-                    className="bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF]"
+                    className="w-full sm:w-auto bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF] shrink-0"
                   >
                     <option value="groq">Groq（Llama 3.3）</option>
                     <option value="open_ai">OpenAI（GPT-4o mini / 4.1 mini）</option>
@@ -1133,7 +1137,7 @@ export default function App() {
                   </select>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-4 py-3">
                   <label className="text-[13px] font-medium text-[#1D1D1F]">LLM モデル</label>
                   <select
                     value={settings.llm_model}
@@ -1143,7 +1147,7 @@ export default function App() {
                         "LLMモデルを更新しました"
                       )
                     }
-                    className="bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF]"
+                    className="w-full sm:w-auto bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF] shrink-0"
                   >
                     {LLM_MODELS[settings.llm_provider].map((m) => (
                       <option key={m.value} value={m.value}>
@@ -1164,8 +1168,8 @@ export default function App() {
                 </h2>
               </div>
               <div className="rounded-2xl border border-black/[0.07] bg-white divide-y divide-black/[0.05] shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
-                <div className="flex items-center justify-between gap-4 px-4 py-3">
-                  <div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-4 py-3">
+                  <div className="min-w-0">
                     <label className="text-[13px] font-medium text-[#1D1D1F] block">
                       グローバルショートカット
                     </label>
@@ -1178,13 +1182,13 @@ export default function App() {
                     onChange={(e) => setSettings({ ...settings, hotkey: e.target.value })}
                     onBlur={() => updateSettings(settings, "ショートカットを更新しました")}
                     placeholder="Ctrl+Shift+Space"
-                    className="w-48 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] font-mono text-[#1D1D1F] text-right focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20"
+                    className="w-full sm:w-48 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] font-mono text-[#1D1D1F] text-left sm:text-right focus:bg-white focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20 shrink-0"
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-4 py-3">
                   <label className="text-[13px] font-medium text-[#1D1D1F]">トリガー方式</label>
-                  <div className="inline-flex items-center bg-[#F5F5F7] p-[3px] rounded-xl border border-black/[0.04]">
+                  <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center bg-[#F5F5F7] p-[3px] rounded-xl border border-black/[0.04]">
                     {(
                       [
                         { value: "toggle", label: "トグル（押して開始/停止）" },
@@ -1199,7 +1203,7 @@ export default function App() {
                             "トリガー方式を更新しました"
                           )
                         }
-                        className={`px-3 py-1 rounded-lg text-[11.5px] font-medium transition-all cursor-pointer ${
+                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-medium text-center transition-all cursor-pointer ${
                           settings.trigger_mode === opt.value
                             ? "bg-white text-[#1D1D1F] shadow-xs"
                             : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -1241,13 +1245,15 @@ export default function App() {
                 ).map((toggle) => (
                   <div
                     key={toggle.key}
-                    className="flex items-center justify-between gap-4 px-4 py-3"
+                    className="flex items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-4 py-3"
                   >
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <span className="text-[13px] font-medium text-[#1D1D1F] block">
                         {toggle.label}
                       </span>
-                      <span className="text-[11px] text-[#86868B]">{toggle.desc}</span>
+                      <span className="text-[11px] text-[#86868B] block leading-relaxed">
+                        {toggle.desc}
+                      </span>
                     </div>
                     <button
                       type="button"
@@ -1281,7 +1287,7 @@ export default function App() {
               </div>
               <div className="rounded-2xl border border-black/[0.07] bg-white divide-y divide-black/[0.05] shadow-[0_1px_4px_rgba(0,0,0,0.02)]">
                 {(["chat", "email", "memo"] as const).map((m) => (
-                  <div key={m} className="p-4 space-y-2">
+                  <div key={m} className="p-3.5 sm:p-4 space-y-2">
                     <div className="flex items-center gap-2">
                       <span
                         className={`px-2 py-0.5 rounded-md text-[11px] font-medium ${MODE_BADGE_STYLES[m]}`}
