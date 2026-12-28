@@ -8,8 +8,9 @@ use std::time::{Duration, Instant};
 
 const TARGET_SAMPLE_RATE: u32 = 16_000;
 const MAX_RECORDING_SECONDS: usize = 600; // 10 minutes max buffer
+const LIVE_SNAPSHOT_MAX_SECONDS: usize = 15;
 const VAD_FRAME_MS: usize = 20;
-const VAD_RMS_THRESHOLD: f32 = 0.012;
+const VAD_RMS_THRESHOLD: f32 = 0.004;
 const VAD_MIN_SPEECH_FRAMES: usize = 4; // >= 80ms of speech
 const VAD_PADDING_MS: usize = 220;
 
@@ -21,11 +22,23 @@ pub struct RecordingResult {
 struct RecordingSession {
     stop_tx: mpsc::Sender<Option<bool>>,
     done_rx: mpsc::Receiver<Result<RecordingResult>>,
+    samples: Arc<Mutex<Vec<f32>>>,
+    sample_rate: u32,
 }
 
 #[derive(Default)]
 pub struct AudioRecorder {
     session: Mutex<Option<RecordingSession>>,
+}
+
+pub fn list_input_devices() -> Vec<String> {
+    let host = cpal::default_host();
+    let Ok(devices) = host.input_devices() else {
+        return Vec::new();
+    };
+    devices
+        .filter_map(|d| d.name().ok())
+        .collect()
 }
 
 impl AudioRecorder {
@@ -40,7 +53,7 @@ impl AudioRecorder {
             .unwrap_or(false)
     }
 
-    pub fn start<F>(&self, on_level: F) -> Result<()>
+    pub fn start<F>(&self, device_name: Option<String>, on_level: F) -> Result<()>
     where
         F: Fn(f32) + Send + 'static,
     {
@@ -53,20 +66,58 @@ impl AudioRecorder {
         }
 
         let (stop_tx, stop_rx) = mpsc::channel::<Option<bool>>();
-        let (ready_tx, ready_rx) = mpsc::channel::<Result<()>>();
+        let (ready_tx, ready_rx) = mpsc::channel::<Result<(Arc<Mutex<Vec<f32>>>, u32)>>();
         let (done_tx, done_rx) = mpsc::channel::<Result<RecordingResult>>();
 
         thread::spawn(move || {
-            let res = run_capture_loop(stop_rx, ready_tx, Box::new(on_level));
+            let res = run_capture_loop(device_name, stop_rx, ready_tx, Box::new(on_level));
             let _ = done_tx.send(res);
         });
 
-        ready_rx
+        let (samples, sample_rate) = ready_rx
             .recv()
             .context("Audio capture thread terminated unexpectedly")??;
 
-        *guard = Some(RecordingSession { stop_tx, done_rx });
+        *guard = Some(RecordingSession {
+            stop_tx,
+            done_rx,
+            samples,
+            sample_rate,
+        });
         Ok(())
+    }
+
+    /// Returns a WAV snapshot of recent audio for live transcription preview while recording,
+    /// along with the total captured sample count at snapshot time.
+    /// Returns `None` if not enough new audio or no speech is present yet.
+    pub fn snapshot_wav(&self, last_sample_count: usize) -> Option<(Vec<u8>, usize)> {
+        let (samples_arc, sample_rate) = {
+            let guard = self.session.lock().ok()?;
+            let session = guard.as_ref()?;
+            (Arc::clone(&session.samples), session.sample_rate)
+        };
+
+        let min_new_samples = (sample_rate as usize / 2).max(1); // at least 0.5s new audio
+        let max_window_samples = (sample_rate as usize).saturating_mul(LIVE_SNAPSHOT_MAX_SECONDS);
+
+        let (window, total_len) = {
+            let buf = samples_arc.lock().ok()?;
+            let total_len = buf.len();
+            if total_len < min_new_samples || total_len < last_sample_count + min_new_samples {
+                return None;
+            }
+            let start = total_len.saturating_sub(max_window_samples);
+            (buf[start..].to_vec(), total_len)
+        };
+
+        let resampled = resample_linear(&window, sample_rate, TARGET_SAMPLE_RATE);
+        let (trimmed, has_speech) = trim_silence_vad(&resampled, TARGET_SAMPLE_RATE);
+        if !has_speech || trimmed.len() < (TARGET_SAMPLE_RATE as usize / 4) {
+            return None;
+        }
+
+        let wav_bytes = encode_wav_i16(&trimmed, TARGET_SAMPLE_RATE).ok()?;
+        Some((wav_bytes, total_len))
     }
 
     pub fn stop(&self, vad_enabled: bool) -> Result<RecordingResult> {
@@ -104,13 +155,171 @@ impl AudioRecorder {
     }
 }
 
+fn pick_input_device(host: &cpal::Host, preferred_name: Option<&str>) -> Option<cpal::Device> {
+    if let Some(name) = preferred_name.map(str::trim).filter(|s| !s.is_empty()) {
+        if let Ok(mut devices) = host.input_devices() {
+            if let Some(found) = devices.find(|d| d.name().ok().as_deref() == Some(name)) {
+                return Some(found);
+            }
+        }
+    }
+    if let Some(default_dev) = host.default_input_device() {
+        return Some(default_dev);
+    }
+    host.input_devices().ok().and_then(|mut devs| devs.next())
+}
+
+fn build_stream_for_config(
+    device: &cpal::Device,
+    supported_config: cpal::SupportedStreamConfig,
+    channels: usize,
+    max_samples: usize,
+    samples: &Arc<Mutex<Vec<f32>>>,
+    level_state: &Arc<Mutex<(Instant, Box<dyn Fn(f32) + Send>)>>,
+    stream_error: &Arc<Mutex<Option<String>>>,
+) -> std::result::Result<cpal::Stream, String> {
+    let err_slot = Arc::clone(stream_error);
+    let err_fn = move |err: cpal::StreamError| {
+        eprintln!("Audio stream error: {err}");
+        if let Ok(mut slot) = err_slot.lock() {
+            if slot.is_none() {
+                *slot = Some(err.to_string());
+            }
+        }
+    };
+
+    let sample_format = supported_config.sample_format();
+    let config: cpal::StreamConfig = supported_config.into();
+    let samples_clone = Arc::clone(samples);
+    let ls = Arc::clone(level_state);
+
+    let res = match sample_format {
+        cpal::SampleFormat::F32 => device.build_input_stream(
+            &config,
+            move |data: &[f32], _| {
+                push_mono_and_emit(data, channels, max_samples, &samples_clone, &ls);
+            },
+            err_fn,
+            None,
+        ),
+        cpal::SampleFormat::F64 => device.build_input_stream(
+            &config,
+            move |data: &[f64], _| {
+                let converted: Vec<f32> = data.iter().map(|&s| s as f32).collect();
+                push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
+            },
+            err_fn,
+            None,
+        ),
+        cpal::SampleFormat::I16 => device.build_input_stream(
+            &config,
+            move |data: &[i16], _| {
+                let converted: Vec<f32> =
+                    data.iter().map(|&s| s as f32 / i16::MAX as f32).collect();
+                push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
+            },
+            err_fn,
+            None,
+        ),
+        cpal::SampleFormat::U16 => device.build_input_stream(
+            &config,
+            move |data: &[u16], _| {
+                let converted: Vec<f32> = data
+                    .iter()
+                    .map(|&s| (s as f32 / u16::MAX as f32) * 2.0 - 1.0)
+                    .collect();
+                push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
+            },
+            err_fn,
+            None,
+        ),
+        cpal::SampleFormat::I32 => device.build_input_stream(
+            &config,
+            move |data: &[i32], _| {
+                let converted: Vec<f32> =
+                    data.iter().map(|&s| (s as f64 / i32::MAX as f64) as f32).collect();
+                push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
+            },
+            err_fn,
+            None,
+        ),
+        cpal::SampleFormat::U32 => device.build_input_stream(
+            &config,
+            move |data: &[u32], _| {
+                let converted: Vec<f32> = data
+                    .iter()
+                    .map(|&s| ((s as f64 / u32::MAX as f64) * 2.0 - 1.0) as f32)
+                    .collect();
+                push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
+            },
+            err_fn,
+            None,
+        ),
+        cpal::SampleFormat::I8 => device.build_input_stream(
+            &config,
+            move |data: &[i8], _| {
+                let converted: Vec<f32> =
+                    data.iter().map(|&s| s as f32 / i8::MAX as f32).collect();
+                push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
+            },
+            err_fn,
+            None,
+        ),
+        cpal::SampleFormat::U8 => device.build_input_stream(
+            &config,
+            move |data: &[u8], _| {
+                let converted: Vec<f32> = data
+                    .iter()
+                    .map(|&s| (s as f32 / u8::MAX as f32) * 2.0 - 1.0)
+                    .collect();
+                push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
+            },
+            err_fn,
+            None,
+        ),
+        fmt => return Err(format!("Unsupported sample format: {fmt:?}")),
+    };
+
+    res.map_err(|e| e.to_string())
+}
+
+fn select_fallback_configs(device: &cpal::Device) -> Vec<cpal::SupportedStreamConfig> {
+    let Ok(ranges) = device.supported_input_configs() else {
+        return Vec::new();
+    };
+    let mut candidates: Vec<(i32, cpal::SupportedStreamConfig)> = Vec::new();
+    for range in ranges {
+        let rate = if range.min_sample_rate().0 <= 16_000 && range.max_sample_rate().0 >= 16_000 {
+            16_000
+        } else if range.min_sample_rate().0 <= 48_000 && range.max_sample_rate().0 >= 48_000 {
+            48_000
+        } else if range.min_sample_rate().0 <= 44_100 && range.max_sample_rate().0 >= 44_100 {
+            44_100
+        } else {
+            range.max_sample_rate().0
+        };
+        let fmt_score = match range.sample_format() {
+            cpal::SampleFormat::F32 => 0,
+            cpal::SampleFormat::I16 => 1,
+            cpal::SampleFormat::I32 => 2,
+            _ => 3,
+        };
+        let ch_score = if range.channels() <= 2 { 0 } else { 10 };
+        let cfg = range.with_sample_rate(cpal::SampleRate(rate));
+        candidates.push((fmt_score + ch_score, cfg));
+    }
+    candidates.sort_by_key(|(score, _)| *score);
+    candidates.into_iter().map(|(_, cfg)| cfg).collect()
+}
+
 fn run_capture_loop(
+    device_name: Option<String>,
     stop_rx: mpsc::Receiver<Option<bool>>,
-    ready_tx: mpsc::Sender<Result<()>>,
+    ready_tx: mpsc::Sender<Result<(Arc<Mutex<Vec<f32>>>, u32)>>,
     on_level: Box<dyn Fn(f32) + Send>,
 ) -> Result<RecordingResult> {
     let host = cpal::default_host();
-    let device = match host.default_input_device() {
+    let device = match pick_input_device(&host, device_name.as_deref()) {
         Some(d) => d,
         None => {
             let err = anyhow!("マイクデバイスが見つかりません");
@@ -119,88 +328,65 @@ fn run_capture_loop(
         }
     };
 
-    let supported_config = match device.default_input_config() {
-        Ok(c) => c,
-        Err(e) => {
-            let _ = ready_tx.send(Err(anyhow!("入力設定の取得に失敗しました: {e}")));
-            return Err(anyhow!(e));
-        }
-    };
+    let mut configs_to_try: Vec<cpal::SupportedStreamConfig> = Vec::new();
+    if let Ok(default_cfg) = device.default_input_config() {
+        configs_to_try.push(default_cfg);
+    }
+    configs_to_try.extend(select_fallback_configs(&device));
 
-    let sample_rate = supported_config.sample_rate().0;
-    let channels = supported_config.channels() as usize;
-    let max_samples = (sample_rate as usize).saturating_mul(MAX_RECORDING_SECONDS);
-    let samples: Arc<Mutex<Vec<f32>>> =
-        Arc::new(Mutex::new(Vec::with_capacity(sample_rate as usize * 10)));
-    let samples_clone = Arc::clone(&samples);
-
-    let level_state = Arc::new(Mutex::new((Instant::now(), on_level)));
-
-    let err_fn = |err| {
-        eprintln!("Audio stream error: {err}");
-    };
-
-    let stream = match supported_config.sample_format() {
-        cpal::SampleFormat::F32 => {
-            let ls = Arc::clone(&level_state);
-            device.build_input_stream(
-                &supported_config.into(),
-                move |data: &[f32], _| {
-                    push_mono_and_emit(data, channels, max_samples, &samples_clone, &ls);
-                },
-                err_fn,
-                None,
-            )
-        }
-        cpal::SampleFormat::I16 => {
-            let ls = Arc::clone(&level_state);
-            device.build_input_stream(
-                &supported_config.into(),
-                move |data: &[i16], _| {
-                    let converted: Vec<f32> =
-                        data.iter().map(|&s| s as f32 / i16::MAX as f32).collect();
-                    push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
-                },
-                err_fn,
-                None,
-            )
-        }
-        cpal::SampleFormat::U16 => {
-            let ls = Arc::clone(&level_state);
-            device.build_input_stream(
-                &supported_config.into(),
-                move |data: &[u16], _| {
-                    let converted: Vec<f32> = data
-                        .iter()
-                        .map(|&s| (s as f32 / u16::MAX as f32) * 2.0 - 1.0)
-                        .collect();
-                    push_mono_and_emit(&converted, channels, max_samples, &samples_clone, &ls);
-                },
-                err_fn,
-                None,
-            )
-        }
-        fmt => {
-            let err = anyhow!("Unsupported sample format: {fmt:?}");
-            let _ = ready_tx.send(Err(anyhow!("{err}")));
-            return Err(err);
-        }
-    };
-
-    let stream = match stream {
-        Ok(s) => s,
-        Err(e) => {
-            let _ = ready_tx.send(Err(anyhow!("マイクストリームの作成に失敗しました: {e}")));
-            return Err(anyhow!(e));
-        }
-    };
-
-    if let Err(e) = stream.play() {
-        let _ = ready_tx.send(Err(anyhow!("録音の開始に失敗しました: {e}")));
-        return Err(anyhow!(e));
+    if configs_to_try.is_empty() {
+        let err = anyhow!("マイクの入力設定を取得できませんでした");
+        let _ = ready_tx.send(Err(anyhow!("{err}")));
+        return Err(err);
     }
 
-    let _ = ready_tx.send(Ok(()));
+    let level_state = Arc::new(Mutex::new((Instant::now(), on_level)));
+    let stream_error: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
+
+    let mut active_stream: Option<(cpal::Stream, Arc<Mutex<Vec<f32>>>, u32)> = None;
+    let mut last_err = String::new();
+
+    for cfg in configs_to_try {
+        let sample_rate = cfg.sample_rate().0;
+        let channels = cfg.channels() as usize;
+        let max_samples = (sample_rate as usize).saturating_mul(MAX_RECORDING_SECONDS);
+        let samples: Arc<Mutex<Vec<f32>>> =
+            Arc::new(Mutex::new(Vec::with_capacity(sample_rate as usize * 10)));
+
+        match build_stream_for_config(
+            &device,
+            cfg,
+            channels,
+            max_samples,
+            &samples,
+            &level_state,
+            &stream_error,
+        ) {
+            Ok(stream) => {
+                if let Err(e) = stream.play() {
+                    last_err = format!("録音の開始に失敗しました: {e}");
+                    continue;
+                }
+                active_stream = Some((stream, samples, sample_rate));
+                break;
+            }
+            Err(e) => {
+                last_err = format!("マイクストリームの作成に失敗しました: {e}");
+            }
+        }
+    }
+
+    let Some((stream, samples, sample_rate)) = active_stream else {
+        let msg = if last_err.is_empty() {
+            "マイクストリームの作成に失敗しました".to_string()
+        } else {
+            last_err
+        };
+        let _ = ready_tx.send(Err(anyhow!("{msg}")));
+        return Err(anyhow!("{msg}"));
+    };
+
+    let _ = ready_tx.send(Ok((Arc::clone(&samples), sample_rate)));
     let stop_cmd = stop_rx.recv().unwrap_or(None);
     drop(stream);
 
@@ -217,7 +403,15 @@ fn run_capture_loop(
         .clone();
 
     if recorded.is_empty() {
-        return Err(anyhow!("音声が録音されませんでした"));
+        if let Ok(slot) = stream_error.lock() {
+            if let Some(err_msg) = slot.as_ref() {
+                return Err(anyhow!("音声入力エラー: {err_msg}"));
+            }
+        }
+        return Ok(RecordingResult {
+            wav_bytes: Vec::new(),
+            has_speech: false,
+        });
     }
 
     let resampled = resample_linear(&recorded, sample_rate, TARGET_SAMPLE_RATE);

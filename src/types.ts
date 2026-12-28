@@ -21,6 +21,7 @@ export interface AppSettings {
   restore_clipboard: boolean;
   show_overlay: boolean;
   vad_enabled: boolean;
+  input_device?: string | null;
   language: string;
   custom_prompts: CustomPrompts;
 }

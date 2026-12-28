@@ -20,12 +20,16 @@ export default function Overlay() {
   });
   const [bars, setBars] = useState<number[]>(INITIAL_BARS);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [liveText, setLiveText] = useState("");
 
   useEffect(() => {
     const unlistenStatus = listen<PipelineEvent>("pipeline-status", (e) => {
       setEvent(e.payload);
       if (e.payload.status !== "recording") {
         setBars(INITIAL_BARS);
+      }
+      if (e.payload.status === "idle" || e.payload.status === "cancelled" || e.payload.status === "error") {
+        setLiveText("");
       }
     });
 
@@ -34,9 +38,14 @@ export default function Overlay() {
       setBars((prev) => [...prev.slice(1), level]);
     });
 
+    const unlistenTranscript = listen<string>("live-transcript", (e) => {
+      setLiveText(e.payload ?? "");
+    });
+
     return () => {
       unlistenStatus.then((fn) => fn());
       unlistenLevel.then((fn) => fn());
+      unlistenTranscript.then((fn) => fn());
     };
   }, []);
 
@@ -57,6 +66,7 @@ export default function Overlay() {
   const isDone = event.status === "done";
   const isCancelled = event.status === "cancelled";
   const isError = event.status === "error";
+  const showLiveBubble = (isRecording || isBusy || isDone) && (liveText.trim().length > 0 || isRecording);
 
   const handleStopAndSend = () => {
     void invoke("toggle_recording");
@@ -67,7 +77,21 @@ export default function Overlay() {
   };
 
   return (
-    <div className="h-screen w-screen flex items-center justify-center p-1 bg-transparent">
+    <div className="h-screen w-screen flex flex-col items-center justify-end gap-2 p-1.5 bg-transparent">
+      {showLiveBubble && (
+        <div className="max-w-[440px] px-3.5 py-2 rounded-2xl bg-[#1C1C1E]/92 border border-white/15 backdrop-blur-2xl shadow-[0_10px_28px_rgba(0,0,0,0.28)] text-white">
+          {liveText.trim().length > 0 ? (
+            <p className="text-[12.5px] leading-snug text-white/95 line-clamp-2 break-words">
+              {liveText}
+            </p>
+          ) : (
+            <p className="text-[11.5px] text-white/50 whitespace-nowrap">
+              話しかけてください...
+            </p>
+          )}
+        </div>
+      )}
+
       <div
         className={`flex items-center gap-2.5 px-3.5 py-2 rounded-full border backdrop-blur-2xl shadow-[0_12px_32px_rgba(0,0,0,0.28),0_1px_3px_rgba(0,0,0,0.16)] transition-all ${
           isError
@@ -93,7 +117,7 @@ export default function Overlay() {
         {isCancelled && <Slash className="w-3.5 h-3.5 text-white/60 shrink-0" />}
         {isError && <AlertCircle className="w-3.5 h-3.5 text-[#FF453A] shrink-0" />}
 
-        <div className="flex items-center gap-1.5 text-[12px] font-medium tracking-tight whitespace-nowrap">
+        <div className="flex items-center gap-1.5 text-[12px] font-medium tracking-tight whitespace-nowrap min-w-0">
           {isRecording && (
             <>
               <span>録音中</span>
@@ -107,8 +131,8 @@ export default function Overlay() {
           {isDone && <span>入力完了</span>}
           {isCancelled && <span className="text-white/80">キャンセルしました</span>}
           {isError && (
-            <span className="text-[#FF6961]">
-              {event.message ? event.message.slice(0, 22) : "エラー"}
+            <span className="text-[#FF6961] max-w-[280px] truncate" title={event.message ?? undefined}>
+              {event.message || "エラー"}
             </span>
           )}
         </div>

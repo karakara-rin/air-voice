@@ -66,6 +66,8 @@ pub struct AppSettings {
     pub show_overlay: bool,
     #[serde(default = "default_true")]
     pub vad_enabled: bool,
+    #[serde(default)]
+    pub input_device: Option<String>,
     pub language: String,
     pub custom_prompts: CustomPrompts,
 }
@@ -88,6 +90,7 @@ impl Default for AppSettings {
             restore_clipboard: true,
             show_overlay: true,
             vad_enabled: true,
+            input_device: None,
             language: "ja".to_string(),
             custom_prompts: CustomPrompts::default(),
         }

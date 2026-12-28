@@ -81,9 +81,11 @@ export default function App() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [bootstrapError, setBootstrapError] = useState<string | null>(null);
 
-  // Live audio visualizer & timer
+  // Live audio visualizer, transcript & timer
   const [waveBars, setWaveBars] = useState<number[]>(INITIAL_WAVE);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [liveText, setLiveText] = useState("");
+  const [inputDevices, setInputDevices] = useState<string[]>([]);
 
   // Quick Groq key input for onboarding
   const [quickGroqKey, setQuickGroqKey] = useState("");
@@ -113,6 +115,15 @@ export default function App() {
     setTimeout(() => setToast(null), 2600);
   }, []);
 
+  const refreshInputDevices = useCallback(async () => {
+    try {
+      const devices = await invoke<string[]>("list_input_devices");
+      setInputDevices(devices);
+    } catch {
+      // ignore if unavailable
+    }
+  }, []);
+
   const loadBootstrap = useCallback(async (retries = 10) => {
     setBootstrapError(null);
     for (let attempt = 0; attempt <= retries; attempt++) {
@@ -123,6 +134,7 @@ export default function App() {
         setDictionary(data.dictionary);
         setHistory(data.history);
         setStatus((data.status as PipelineEvent["status"]) || "idle");
+        void refreshInputDevices();
         return;
       } catch (err) {
         if (attempt < retries) {
@@ -133,7 +145,7 @@ export default function App() {
         setBootstrapError(String(err));
       }
     }
-  }, []);
+  }, [refreshInputDevices]);
 
   useEffect(() => {
     loadBootstrap();
@@ -146,10 +158,16 @@ export default function App() {
       if (e.payload.status !== "recording") {
         setWaveBars(INITIAL_WAVE);
       }
+      if (e.payload.status === "idle" || e.payload.status === "cancelled" || e.payload.status === "error") {
+        setLiveText("");
+      }
     });
     const unlistenLevel = listen<number>("audio-level", (e) => {
       const level = Math.max(0.12, Math.min(1, e.payload));
       setWaveBars((prev) => [...prev.slice(1), level]);
+    });
+    const unlistenTranscript = listen<string>("live-transcript", (e) => {
+      setLiveText(e.payload ?? "");
     });
     const unlistenHistory = listen("history-updated", () => {
       loadBootstrap();
@@ -158,6 +176,7 @@ export default function App() {
       unlistenReady.then((fn) => fn());
       unlistenStatus.then((fn) => fn());
       unlistenLevel.then((fn) => fn());
+      unlistenTranscript.then((fn) => fn());
       unlistenHistory.then((fn) => fn());
     };
   }, [loadBootstrap]);
@@ -390,7 +409,7 @@ export default function App() {
   const isBusy = status === "transcribing" || status === "formatting";
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col md:flex-row">
       {/* Toast (macOS HUD style) */}
       {toast && (
         <div className="animate-toast-in fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 max-w-sm sm:max-w-md mx-auto sm:mx-0 text-center sm:text-left bg-[#1C1C1E]/95 backdrop-blur-xl text-white text-[12px] font-medium px-3.5 py-2 rounded-xl shadow-[0_10px_28px_rgba(0,0,0,0.2)] border border-white/10">
@@ -398,9 +417,144 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-black/[0.07] bg-white/80 backdrop-blur-xl">
-        <div className="max-w-3xl lg:max-w-4xl mx-auto px-3.5 sm:px-6 min-h-14 py-2 sm:py-0 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden md:flex md:w-56 lg:w-60 shrink-0 flex-col justify-between border-r border-black/[0.07] bg-white/75 backdrop-blur-xl h-screen sticky top-0 p-3.5 select-none">
+        <div className="space-y-5">
+          {/* Brand & Status */}
+          <div className="flex items-center gap-2.5 px-1.5 pt-1">
+            <div className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#1D1D1F] to-[#3A3A3C] flex items-center justify-center text-white shadow-[0_2px_6px_rgba(0,0,0,0.16)] shrink-0">
+              <AudioLines className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-[14.5px] font-semibold tracking-tight text-[#1D1D1F] truncate">
+                Air Voice
+              </h1>
+              <span
+                className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 mt-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${
+                  isRecording
+                    ? "bg-[#FF3B30]/12 text-[#D70015]"
+                    : isBusy
+                      ? "bg-[#007AFF]/10 text-[#0066D6]"
+                      : status === "cancelled"
+                        ? "bg-black/[0.06] text-[#6E6E73]"
+                        : status === "error"
+                          ? "bg-[#FF3B30]/10 text-[#FF3B30]"
+                          : "bg-[#34C759]/12 text-[#248A3D]"
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isRecording
+                      ? "bg-[#FF3B30] animate-pulse"
+                      : isBusy
+                        ? "bg-[#007AFF] animate-pulse"
+                        : status === "cancelled"
+                          ? "bg-[#86868B]"
+                          : status === "error"
+                            ? "bg-[#FF3B30]"
+                            : "bg-[#34C759]"
+                  }`}
+                />
+                {isRecording
+                  ? "録音中"
+                  : status === "transcribing"
+                    ? "文字起こし中"
+                    : status === "formatting"
+                      ? "整形中"
+                      : status === "cancelled"
+                        ? "キャンセル"
+                        : status === "error"
+                          ? "エラー"
+                          : "待機中"}
+              </span>
+            </div>
+          </div>
+
+          {/* Sidebar Navigation */}
+          <nav className="space-y-1">
+            <button
+              onClick={() => setTab("history")}
+              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-[13px] font-medium cursor-pointer transition-all ${
+                tab === "history"
+                  ? "bg-[#007AFF]/10 text-[#0066D6]"
+                  : "text-[#52525B] hover:bg-black/[0.04] hover:text-[#1D1D1F]"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <History className="w-4 h-4 shrink-0" />
+                履歴
+              </span>
+              {history.length > 0 && (
+                <span
+                  className={`text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                    tab === "history"
+                      ? "bg-[#007AFF]/15 text-[#0066D6]"
+                      : "bg-black/[0.05] text-[#86868B]"
+                  }`}
+                >
+                  {history.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setTab("dictionary")}
+              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-[13px] font-medium cursor-pointer transition-all ${
+                tab === "dictionary"
+                  ? "bg-[#007AFF]/10 text-[#0066D6]"
+                  : "text-[#52525B] hover:bg-black/[0.04] hover:text-[#1D1D1F]"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <BookText className="w-4 h-4 shrink-0" />
+                辞書
+              </span>
+              {dictionary.length > 0 && (
+                <span
+                  className={`text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                    tab === "dictionary"
+                      ? "bg-[#007AFF]/15 text-[#0066D6]"
+                      : "bg-black/[0.05] text-[#86868B]"
+                  }`}
+                >
+                  {dictionary.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setTab("settings")}
+              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-[13px] font-medium cursor-pointer transition-all ${
+                tab === "settings"
+                  ? "bg-[#007AFF]/10 text-[#0066D6]"
+                  : "text-[#52525B] hover:bg-black/[0.04] hover:text-[#1D1D1F]"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Settings className="w-4 h-4 shrink-0" />
+                設定
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        {/* Sidebar Footer */}
+        <div className="space-y-2.5 pt-3 border-t border-black/[0.06]">
+          <div className="rounded-xl bg-[#F5F5F7] border border-black/[0.05] px-3 py-2.5 space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] text-[#6E6E73]">
+              <span>ショートカット</span>
+              <span>{settings.trigger_mode === "toggle" ? "トグル" : "長押し"}</span>
+            </div>
+            <kbd className="block w-full text-center px-2 py-1 rounded-md bg-white border border-black/[0.08] text-[#1D1D1F] font-mono text-[11px] font-medium truncate">
+              {settings.hotkey}
+            </kbd>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile / Narrow Window Top Navigation Bar */}
+      <header className="md:hidden sticky top-0 z-30 border-b border-black/[0.07] bg-white/80 backdrop-blur-xl">
+        <div className="px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#1D1D1F] to-[#3A3A3C] flex items-center justify-center text-white shadow-[0_2px_6px_rgba(0,0,0,0.16)] shrink-0">
               <AudioLines className="w-4 h-4" />
@@ -450,10 +604,10 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="flex sm:inline-flex w-full sm:w-auto items-center bg-black/[0.05] p-[3px] rounded-[10px]">
+          <nav className="flex w-full items-center bg-black/[0.05] p-[3px] rounded-[10px]">
             <button
               onClick={() => setTab("history")}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "history"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -469,7 +623,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setTab("dictionary")}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "dictionary"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -485,7 +639,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setTab("settings")}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "settings"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -499,7 +653,8 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-3xl lg:max-w-4xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
+      <main className="flex-1 min-w-0">
+        <div className="max-w-3xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
         {/* Voice Control Studio Card */}
         <section className="rounded-2xl border border-black/[0.07] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] p-3.5 sm:p-4 space-y-3.5">
           {/* Mode Selector & Hotkey Row */}
@@ -527,6 +682,21 @@ export default function App() {
               <span>{settings.trigger_mode === "toggle" ? "トグル" : "押しっぱなし"}</span>
             </div>
           </div>
+
+          {/* Live Transcript Preview (above input stage bar) */}
+          {(isRecording || isBusy) && (
+            <div className="rounded-xl bg-[#F8F8FA] border border-black/[0.06] px-3.5 py-2.5 min-h-[42px] flex items-center">
+              {liveText.trim().length > 0 ? (
+                <p className="text-[13px] text-[#1D1D1F] leading-relaxed break-words whitespace-pre-wrap">
+                  {liveText}
+                </p>
+              ) : (
+                <p className="text-[12px] text-[#86868B]">
+                  {isRecording ? "音声を認識中（話しかけるとここに文字が表示されます）..." : "文字起こし結果を取得中..."}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Live Stage Bar */}
           <div
@@ -1171,6 +1341,45 @@ export default function App() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-4 py-3">
                   <div className="min-w-0">
                     <label className="text-[13px] font-medium text-[#1D1D1F] block">
+                      マイク（入力デバイス）
+                    </label>
+                    <span className="text-[11px] text-[#86868B]">
+                      音声エラーが出る場合は使用するマイクを明示的に選択してください
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+                    <select
+                      value={settings.input_device ?? ""}
+                      onChange={(e) => {
+                        const val = e.target.value || null;
+                        updateSettings(
+                          { ...settings, input_device: val },
+                          "入力デバイスを更新しました"
+                        );
+                      }}
+                      className="flex-1 sm:w-56 bg-[#F5F5F7] border border-black/[0.08] rounded-lg px-3 py-1.5 text-[12px] text-[#1D1D1F] focus:bg-white focus:outline-none focus:border-[#007AFF]"
+                    >
+                      <option value="">システム既定（自動）</option>
+                      {inputDevices.map((dev) => (
+                        <option key={dev} value={dev}>
+                          {dev}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => void refreshInputDevices()}
+                      title="マイク一覧を再読み込み"
+                      className="p-1.5 rounded-lg bg-[#F5F5F7] hover:bg-black/[0.08] border border-black/[0.08] text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer shrink-0"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-4 py-3">
+                  <div className="min-w-0">
+                    <label className="text-[13px] font-medium text-[#1D1D1F] block">
                       グローバルショートカット
                     </label>
                     <span className="text-[11px] text-[#86868B]">
@@ -1314,6 +1523,7 @@ export default function App() {
             </div>
           </section>
         )}
+        </div>
       </main>
     </div>
   );

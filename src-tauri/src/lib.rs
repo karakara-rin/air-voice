@@ -79,10 +79,10 @@ fn emit_status(app: &AppHandle, state: &AppState, status: &str, message: Option<
                     if let Ok(Some(monitor)) = overlay.current_monitor() {
                         let size = monitor.size();
                         let scale = monitor.scale_factor();
-                        let win_w = (360.0 * scale) as i32;
-                        let win_h = (62.0 * scale) as i32;
+                        let win_w = (480.0 * scale) as i32;
+                        let win_h = (148.0 * scale) as i32;
                         let x = (size.width as i32 - win_w) / 2;
-                        let y = size.height as i32 - win_h - (68.0 * scale) as i32;
+                        let y = size.height as i32 - win_h - (56.0 * scale) as i32;
                         let _ = overlay.set_position(PhysicalPosition::new(x, y));
                     }
                     let _ = overlay.show();
@@ -105,9 +105,17 @@ fn schedule_overlay_hide(app: AppHandle) {
             .map(|s| s.clone())
             .unwrap_or_else(|_| "idle".to_string());
         if current == "done" || current == "error" || current == "cancelled" {
+            let _ = app.emit("live-transcript", "");
             emit_status(&app, &state, "idle", None);
         }
     });
+}
+
+fn has_stt_key(settings: &AppSettings, keys: &ApiKeys) -> bool {
+    match settings.stt_provider {
+        crate::config::SttProvider::Groq => keys.groq.as_deref().is_some_and(|s| !s.trim().is_empty()),
+        crate::config::SttProvider::OpenAi => keys.openai.as_deref().is_some_and(|s| !s.trim().is_empty()),
+    }
 }
 
 fn start_recording_internal(app: &AppHandle, state: &Arc<AppState>) {
@@ -122,11 +130,76 @@ fn start_recording_internal(app: &AppHandle, state: &Arc<AppState>) {
     if is_busy {
         return;
     }
+
+    let input_device = state
+        .settings
+        .lock()
+        .ok()
+        .and_then(|s| s.input_device.clone());
+
     let app_handle = app.clone();
-    match state.recorder.start(move |level| {
+    match state.recorder.start(input_device, move |level| {
         let _ = app_handle.emit("audio-level", level);
     }) {
-        Ok(()) => emit_status(app, state, "recording", None),
+        Ok(()) => {
+            let _ = app.emit("live-transcript", "");
+            emit_status(app, state, "recording", None);
+
+            // Spawn background live-transcription preview loop while recording
+            let live_app = app.clone();
+            let live_state = Arc::clone(state);
+            tauri::async_runtime::spawn(async move {
+                let mut last_sample_count = 0usize;
+                loop {
+                    tokio::time::sleep(Duration::from_millis(1400)).await;
+                    if !live_state.recorder.is_recording() {
+                        break;
+                    }
+                    let Some((wav_bytes, total_len)) =
+                        live_state.recorder.snapshot_wav(last_sample_count)
+                    else {
+                        continue;
+                    };
+
+                    let settings = live_state
+                        .settings
+                        .lock()
+                        .map(|s| s.clone())
+                        .unwrap_or_default();
+                    let keys = live_state
+                        .api_keys
+                        .lock()
+                        .map(|k| k.clone())
+                        .unwrap_or_default();
+
+                    if !has_stt_key(&settings, &keys) {
+                        continue;
+                    }
+
+                    let dictionary = live_state
+                        .dictionary
+                        .lock()
+                        .map(|d| d.clone())
+                        .unwrap_or_default();
+
+                    if let Ok(text) = stt::transcribe_wav(
+                        &live_state.http_client,
+                        wav_bytes,
+                        &settings,
+                        &keys,
+                        &dictionary,
+                    )
+                    .await
+                    {
+                        last_sample_count = total_len;
+                        let trimmed = text.trim();
+                        if !trimmed.is_empty() && live_state.recorder.is_recording() {
+                            let _ = live_app.emit("live-transcript", trimmed);
+                        }
+                    }
+                }
+            });
+        }
         Err(e) => {
             emit_status(app, state, "error", Some(e.to_string()));
             schedule_overlay_hide(app.clone());
@@ -219,6 +292,7 @@ fn stop_and_process_internal(app: AppHandle, state: Arc<AppState>) {
             return;
         }
 
+        let _ = app.emit("live-transcript", raw_text.trim());
         emit_status(&app, &state, "formatting", None);
 
         let fmt_start = Instant::now();
@@ -276,6 +350,7 @@ fn stop_and_process_internal(app: AppHandle, state: Arc<AppState>) {
             }
         }
 
+        let _ = app.emit("live-transcript", &formatted_text);
         emit_status(&app, &state, "done", Some(formatted_text));
         schedule_overlay_hide(app);
     });
@@ -567,6 +642,11 @@ fn copy_to_clipboard(text: String) -> Result<(), String> {
     cb.set_text(text).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn list_input_devices() -> Vec<String> {
+    audio::list_input_devices()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -657,7 +737,8 @@ pub fn run() {
             toggle_recording,
             cancel_pipeline,
             reformat_history_item,
-            copy_to_clipboard
+            copy_to_clipboard,
+            list_input_devices
         ])
         .run(tauri::generate_context!())
         .expect("error while running Air Voice");
