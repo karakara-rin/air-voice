@@ -38,6 +38,56 @@ jobs:
         if: "!startsWith(github.ref, 'refs/tags/v')"
         run: npm run tauri build
 
+      - name: Package MSIX for Microsoft Store
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        shell: pwsh
+        env:
+          MSIX_PACKAGE_NAME: ${{ vars.MSIX_PACKAGE_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+        run: |
+          $pkgJson = Get-Content package.json -Raw | ConvertFrom-Json
+          $msixVersion = "$($pkgJson.version).0"
+
+          $manifest = Get-Content src-tauri/msix/AppxManifest.xml -Raw
+          $manifest = $manifest.Replace("__MSIX_VERSION__", $msixVersion)
+          if ($env:MSIX_PACKAGE_NAME) {
+            $manifest = $manifest.Replace("__MSIX_PACKAGE_NAME__", $env:MSIX_PACKAGE_NAME)
+          }
+          if ($env:MSIX_PUBLISHER) {
+            $manifest = $manifest.Replace("__MSIX_PUBLISHER__", $env:MSIX_PUBLISHER)
+          }
+          if ($env:MSIX_PUBLISHER_DISPLAY_NAME) {
+            $manifest = $manifest.Replace("__MSIX_PUBLISHER_DISPLAY_NAME__", $env:MSIX_PUBLISHER_DISPLAY_NAME)
+          }
+
+          if ($manifest -match "__MSIX_") {
+            Write-Host "::warning::MSIX identity placeholders are not configured yet. Skipping .msix packaging."
+            exit 0
+          }
+
+          $makeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $makeAppx) {
+            throw "makeappx.exe not found in Windows Kits 10"
+          }
+
+          $staging = "src-tauri/target/release/bundle/msix-staging"
+          New-Item -ItemType Directory -Force -Path $staging | Out-Null
+          Copy-Item "src-tauri/target/release/air_voice.exe" -Destination "$staging/air_voice.exe" -Force
+          Copy-Item "src-tauri/msix/Assets" -Destination "$staging/Assets" -Recurse -Force
+          Set-Content -Path "$staging/AppxManifest.xml" -Value $manifest -Encoding UTF8
+
+          $outDir = "src-tauri/target/release/bundle/msix"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $outFile = "$outDir/Air.Voice_$($pkgJson.version)_x64.msix"
+          & $makeAppx pack /d $staging /p $outFile /o
+          if ($LASTEXITCODE -ne 0) {
+            throw "makeappx pack failed with exit code $LASTEXITCODE"
+          }
+          Write-Host "Created MSIX package: $outFile"
+
       - name: Upload Windows installer artifacts
         if: "!startsWith(github.ref, 'refs/tags/v')"
         uses: actions/upload-artifact@v4
@@ -46,6 +96,7 @@ jobs:
           path: |
             src-tauri/target/release/bundle/msi/*.msi
             src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msix/*.msix
 
       - name: Build and draft GitHub Release (Tag)
         if: startsWith(github.ref, 'refs/tags/v')
