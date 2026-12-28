@@ -65,9 +65,9 @@
               <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 text-sm font-medium bg-zinc-900 text-white rounded-md hover:bg-zinc-800 transition-colors">
                 Windows版をダウンロード
               </a>
-              <button type="button" onclick="openModal()" class="px-4 py-2.5 text-sm text-zinc-600 hover:text-zinc-900 transition-colors">
-                macOS版 公開通知 →
-              </button>
+              <a href="https://github.com/karakara-rin/air_voice" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 text-sm text-zinc-600 hover:text-zinc-900 transition-colors">
+                GitHub でソースを見る →
+              </a>
             </div>
             <p class="text-[11px] text-zinc-400 leading-relaxed">
               ※ 初期版は未署名のため、SmartScreen が出たら「詳細情報」→「実行」で起動できます。
@@ -182,30 +182,9 @@
       <div class="flex items-center gap-5">
         <a href="https://github.com/karakara-rin/air_voice" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900">GitHub</a>
         <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900">Releases</a>
-        <button type="button" onclick="openModal()" class="hover:text-zinc-900">macOS版 公開通知</button>
       </div>
     </div>
   </footer>
-
-  <!-- macOS Waitlist Modal -->
-  <div id="modal" class="hidden fixed inset-0 z-50 bg-zinc-900/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-white border hairline rounded-lg max-w-sm w-full p-6 space-y-4 shadow-lg">
-      <div class="flex items-center justify-between">
-        <h3 class="font-semibold text-zinc-900">macOS版の公開通知を登録</h3>
-        <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-zinc-700 text-sm">閉じる</button>
-      </div>
-      <p class="text-xs text-zinc-600 leading-relaxed">
-        macOS版（MITライセンス・無料）のリリース時にメールでお知らせします。
-      </p>
-      <form onsubmit="handleWaitlist(event)" class="space-y-3">
-        <input type="email" required placeholder="you@example.com" class="w-full px-3 py-2 text-sm border hairline rounded-md focus:outline-none focus:border-zinc-900" />
-        <button type="submit" class="w-full py-2 text-sm font-medium bg-zinc-900 text-white rounded-md hover:bg-zinc-800">
-          登録する
-        </button>
-      </form>
-      <p id="modal-done" class="hidden text-xs text-sky-700">登録を受け付けました（プレビュー動作）。</p>
-    </div>
-  </div>
 
   <script>
     const guides = {
@@ -259,20 +238,6 @@
           ? 'pb-2.5 font-medium text-zinc-900 border-b-2 border-zinc-900'
           : 'pb-2.5 text-zinc-400 hover:text-zinc-900';
       });
-    }
-
-    function openModal() {
-      document.getElementById('modal-done').classList.add('hidden');
-      document.getElementById('modal').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('modal').classList.add('hidden');
-    }
-
-    function handleWaitlist(e) {
-      e.preventDefault();
-      document.getElementById('modal-done').classList.remove('hidden');
     }
 
     setGuide('groq');
