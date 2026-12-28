@@ -12,10 +12,12 @@
     -moz-osx-font-smoothing: grayscale;
     background-color: #f5f5f7;
     color: #1d1d1f;
+    overscroll-behavior: none;
   }
 
   body {
     margin: 0;
+    overscroll-behavior: none;
   }
 }
 
