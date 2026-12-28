@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Air Voice — APIキーだけで動く、日本語の音声入力アプリ</title>
-  <meta name="description" content="自分のGroq/OpenAI/Geminiキーで動く日本語特化の音声入力デスクトップアプリ。1日30分話しても月150円前後。" />
+  <meta name="description" content="自分のGroq/OpenAI/Geminiキーで動く完全無料・MITライセンスの日本語音声入力デスクトップアプリ。1日30分話してもAPI実費は月150円前後。" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -19,50 +19,24 @@
     .hairline {
       border-color: #E4E4E7;
     }
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 4px;
-      background: #E4E4E7;
-      border-radius: 999px;
-      outline: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #18181B;
-      cursor: pointer;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
-    }
   </style>
 </head>
 <body class="bg-white text-zinc-900 antialiased selection:bg-zinc-900 selection:text-white">
 
-  <!-- Header -->
+  <!-- Minimal Header -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b hairline">
     <div class="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between gap-4">
       <a href="#" class="flex items-center gap-2 font-semibold text-zinc-900 tracking-tight">
         <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
         <span>Air Voice</span>
-        <span class="text-xs font-normal text-zinc-400">v0.1</span>
+        <span class="text-xs font-normal text-zinc-400">MIT</span>
       </a>
 
-      <nav class="hidden sm:flex items-center gap-6 text-[13px] text-zinc-500">
-        <a href="#cost" class="hover:text-zinc-900 transition-colors">料金比較</a>
-        <a href="#details" class="hover:text-zinc-900 transition-colors">できること</a>
-        <a href="#plans" class="hover:text-zinc-900 transition-colors">エディション</a>
-        <a href="#api-guide" class="hover:text-zinc-900 transition-colors">APIキーの取り方</a>
-      </nav>
-
-      <div class="flex items-center gap-3">
-        <button type="button" onclick="openModal('mac')" class="text-[13px] text-zinc-600 hover:text-zinc-900 transition-colors">
-          Mac版 通知登録
-        </button>
-        <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 text-[13px] font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors">
+      <div class="flex items-center gap-4 text-[13px]">
+        <a href="#compare" class="hidden sm:inline text-zinc-500 hover:text-zinc-900 transition-colors">比較</a>
+        <a href="#api-guide" class="hidden sm:inline text-zinc-500 hover:text-zinc-900 transition-colors">APIキーの取り方</a>
+        <a href="https://github.com/karakara-rin/air_voice" target="_blank" rel="noopener noreferrer" class="text-zinc-500 hover:text-zinc-900 transition-colors">GitHub</a>
+        <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors">
           Windows版 DL
         </a>
       </div>
@@ -71,30 +45,30 @@
 
   <main>
     <!-- Hero -->
-    <section class="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 border-b hairline bg-gradient-to-b from-sky-50/75 via-white to-white">
+    <section class="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 border-b hairline bg-gradient-to-b from-sky-50/75 via-white to-white">
       <canvas id="hero-wave-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
       <div class="max-w-6xl mx-auto px-5 relative z-10">
         <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div class="lg:col-span-5 space-y-5">
             <p class="text-[13px] font-medium text-zinc-500">
-              Windows 公開中（MIT License） / macOS 準備中
+              完全無料（MIT License） / Windows 公開中・macOS 準備中
             </p>
 
-            <h1 class="text-3xl sm:text-[40px] font-bold tracking-tight text-zinc-900 leading-[1.18]">
+            <h1 class="text-3xl sm:text-[42px] font-bold tracking-tight text-zinc-900 leading-[1.18]">
               話すだけで、文章になる。<br />
               しかも、月150円前後。
             </h1>
 
             <p class="text-sm sm:text-base text-zinc-600 leading-relaxed">
-              自分の APIキー（Groq / OpenAI / Gemini）を1つ貼るだけ。海外製の音声入力ツールのような月額 \$10〜15 のサブスクも、数GBのローカルモデルも要りません。
+              自分の APIキー（Groq / OpenAI / Gemini）を1つ貼るだけ。高額なサブスクも重いローカルモデルも不要で、「えっと」や言い直しを整えてカーソル位置へ貼り付けます。
             </p>
 
             <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2.5 pt-1">
               <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors">
                 <span>Windows版を無料ダウンロード</span>
               </a>
-              <button type="button" onclick="openModal('mac')" class="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200/70 rounded-lg transition-colors">
-                <span>macOS版 事前登録</span>
+              <button type="button" onclick="openModal()" class="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200/70 rounded-lg transition-colors">
+                <span>macOS版 公開通知</span>
               </button>
             </div>
             <p class="text-[11px] text-zinc-400 leading-relaxed">
@@ -102,410 +76,158 @@
             </p>
           </div>
 
-          <!-- Right Column: High-Impact Hero Photo + Authentic Product Overlay -->
+          <!-- Right Column: Workspace Photo + Interactive Floating Overlay Demo -->
           <div class="lg:col-span-7">
             <div class="relative rounded-2xl overflow-hidden border hairline bg-zinc-100 shadow-xs">
               <img
-            src="./hero_workspace.jpg"
-            alt="明るい木製デスク上のノートPCで音声入力するワークスペース"
-            class="w-full h-[320px] sm:h-[440px] object-cover object-center"
-          />
-          <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/60 via-zinc-950/10 to-transparent"></div>
+                src="./hero_workspace.jpg"
+                alt="明るい木製デスク上のノートPCで音声入力するワークスペース"
+                class="w-full h-[320px] sm:h-[420px] object-cover object-center"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/60 via-zinc-950/10 to-transparent"></div>
 
-          <!-- Interactive Air Voice Floating Overlay Demo -->
-          <div class="absolute inset-x-4 bottom-4 sm:inset-x-8 sm:bottom-7 flex flex-col gap-3">
-            <!-- Simulated Target App Input -->
-            <div class="bg-white/95 backdrop-blur-md border border-white/70 rounded-xl p-4 shadow-lg max-w-xl">
-              <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-2">
-                <span class="font-medium text-zinc-600">Slack / メモの入力欄（貼り付け先）</span>
-                <span id="hero-demo-time" class="font-mono"></span>
-              </div>
-              <div class="min-h-[44px] text-sm sm:text-[15px] text-zinc-900 leading-relaxed flex items-start">
-                <span id="hero-demo-target">明日の定例ですが、3時半からに変更してよろしいでしょうか？</span>
-                <span id="hero-demo-cursor" class="inline-block w-0.5 h-5 bg-sky-600 ml-0.5 animate-pulse"></span>
-              </div>
-            </div>
-
-            <!-- Actual Air Voice Floating Bar + Play Button -->
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div id="hero-overlay-pill" class="inline-flex items-center gap-3 px-4 py-2.5 bg-zinc-900/95 backdrop-blur-md text-white rounded-full border border-white/15 shadow-lg text-xs">
-                <span id="hero-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-                <div id="hero-wave" class="hidden items-center gap-0.5 h-3" aria-hidden="true">
-                  <span class="w-0.5 h-2 bg-sky-400 rounded-full animate-pulse"></span>
-                  <span class="w-0.5 h-3 bg-sky-300 rounded-full animate-pulse"></span>
-                  <span class="w-0.5 h-1.5 bg-sky-400 rounded-full animate-pulse"></span>
-                  <span class="w-0.5 h-2.5 bg-sky-300 rounded-full animate-pulse"></span>
+              <div class="absolute inset-x-4 bottom-4 sm:inset-x-7 sm:bottom-7 flex flex-col gap-3">
+                <div class="bg-white/95 backdrop-blur-md border border-white/70 rounded-xl p-4 shadow-lg max-w-xl">
+                  <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1.5">
+                    <span class="font-medium text-zinc-600">Slack / メモの入力欄（貼り付け先）</span>
+                    <span id="hero-demo-time" class="font-mono"></span>
+                  </div>
+                  <div class="min-h-[42px] text-sm sm:text-[15px] text-zinc-900 leading-relaxed flex items-start">
+                    <span id="hero-demo-target">明日の定例ですが、3時半からに変更してよろしいでしょうか？</span>
+                    <span class="inline-block w-0.5 h-5 bg-sky-600 ml-0.5 animate-pulse"></span>
+                  </div>
                 </div>
-                <span id="hero-status" class="text-zinc-100 font-medium">待機中 — Ctrl+Shift+Space で録音</span>
-                <span class="text-zinc-600 hidden sm:inline">|</span>
-                <button type="button" id="hero-play-btn" onclick="runHeroDemo()" class="px-2.5 py-1 rounded-full bg-white text-zinc-900 font-semibold hover:bg-zinc-200 transition-colors cursor-pointer">
-                  ▶ 操作デモを再生
-                </button>
+
+                <div class="flex flex-wrap items-center gap-3">
+                  <div class="inline-flex items-center gap-3 px-4 py-2 bg-zinc-900/95 backdrop-blur-md text-white rounded-full border border-white/15 shadow-lg text-xs">
+                    <span id="hero-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                    <div id="hero-wave" class="hidden items-center gap-0.5 h-3" aria-hidden="true">
+                      <span class="w-0.5 h-2 bg-sky-400 rounded-full animate-pulse"></span>
+                      <span class="w-0.5 h-3 bg-sky-300 rounded-full animate-pulse"></span>
+                      <span class="w-0.5 h-1.5 bg-sky-400 rounded-full animate-pulse"></span>
+                      <span class="w-0.5 h-2.5 bg-sky-300 rounded-full animate-pulse"></span>
+                    </div>
+                    <span id="hero-status" class="text-zinc-100 font-medium">待機中 — Ctrl+Shift+Space で録音</span>
+                    <span class="text-zinc-600 hidden sm:inline">|</span>
+                    <button type="button" id="hero-play-btn" onclick="runHeroDemo()" class="px-2.5 py-1 rounded-full bg-white text-zinc-900 font-semibold hover:bg-zinc-200 transition-colors cursor-pointer">
+                      ▶ 操作デモを再生
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-        </div>
-        </div>
-
-        <!-- Clean 3-Metric Strip -->
-        <div class="mt-10 grid grid-cols-3 divide-x divide-zinc-200 border hairline rounded-xl bg-white py-4 text-center">
-          <div class="px-3">
-            <div class="text-lg sm:text-2xl font-bold text-zinc-900 tabular-nums">約 150円<span class="text-xs font-normal text-zinc-500"> / 月</span></div>
-            <div class="text-[11px] sm:text-xs text-zinc-500 mt-0.5">BYOKだから実費のみ</div>
-          </div>
-          <div class="px-3">
-            <div class="text-lg sm:text-2xl font-bold text-zinc-900 tabular-nums">1/10 以下</div>
-            <div class="text-[11px] sm:text-xs text-zinc-500 mt-0.5">海外 \$15 サブスク比</div>
-          </div>
-          <div class="px-3">
-            <div class="text-lg sm:text-2xl font-bold text-zinc-900 tabular-nums">0 GB</div>
-            <div class="text-[11px] sm:text-xs text-zinc-500 mt-0.5">重いモデルDL不要</div>
-          </div>
-        </div>
-
-        <!-- Product Simulation (Authentic Desktop Flow) -->
-        <div class="mt-14 bg-zinc-50 border hairline rounded-xl p-5 sm:p-8">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b hairline">
-            <div class="text-xs text-zinc-500">
-              ショートカット <kbd class="px-1.5 py-0.5 bg-white border hairline rounded text-zinc-700 font-mono">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-white border hairline rounded text-zinc-700 font-mono">Shift</kbd> + <kbd class="px-1.5 py-0.5 bg-white border hairline rounded text-zinc-700 font-mono">Space</kbd> で録音して貼り付け
-            </div>
-            <div class="flex items-center gap-1 text-xs" role="tablist">
-              <button type="button" onclick="setMode('chat')" id="tab-chat" class="px-3 py-1 rounded-md bg-zinc-900 text-white font-medium">チャット</button>
-              <button type="button" onclick="setMode('mail')" id="tab-mail" class="px-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-200/60">メール</button>
-              <button type="button" onclick="setMode('memo')" id="tab-memo" class="px-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-200/60">議事録</button>
-              <button type="button" onclick="setMode('raw')" id="tab-raw" class="px-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-200/60">整形なし</button>
-            </div>
-          </div>
-
-          <div class="grid md:grid-cols-2 gap-6 pt-6">
-            <div class="space-y-2">
-              <div class="text-xs font-medium text-zinc-400">マイクに話した内容</div>
-              <div class="bg-white border hairline rounded-lg p-4 text-sm text-zinc-600 leading-relaxed min-h-[120px]">
-                「えっと、明日の定例なんですけど、あのー3時から、いや3時半からに変更していいですか？あと、アジェンダの資料は今日中にスラックで共有します。」
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-sky-700">カーソル位置に貼り付けられる文章</span>
-                <span id="mode-label" class="text-[11px] text-zinc-400">チャットモード</span>
-              </div>
-              <div id="output-box" class="bg-white border border-sky-200 rounded-lg p-4 text-sm text-zinc-900 leading-relaxed min-h-[120px] whitespace-pre-line">明日の定例ですが、3時半からに変更してよろしいでしょうか？アジェンダの資料は今日中にSlackで共有します。</div>
-            </div>
-          </div>
-
-          <!-- Floating Overlay Preview -->
-          <div class="mt-6 flex justify-center">
-            <div class="inline-flex items-center gap-3 px-4 py-2 bg-zinc-900 text-white rounded-full text-xs shadow-sm">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <span class="text-zinc-300">Air Voice オーバーレイ</span>
-              <span class="text-zinc-600">|</span>
-              <span class="text-zinc-200">元のクリップボードは貼り付け後に自動復元</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Cost & Comparison -->
-    <section id="cost" class="py-20 border-b hairline">
+    <!-- Comparison & Key Points -->
+    <section id="compare" class="py-16 sm:py-20 border-b hairline">
       <div class="max-w-5xl mx-auto px-5 space-y-12">
-        <div class="max-w-2xl space-y-3">
+        <div class="max-w-2xl space-y-2.5">
           <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-            高いサブスクは要りません。API代だけで動きます。
+            他との違い
           </h2>
           <p class="text-sm sm:text-base text-zinc-600 leading-relaxed">
-            Groq の Whisper API（\$0.04 / 時間）と軽量な整形モデルを使った場合、1日30分（月15時間）話しても実費は月 \$0.6〜1.7（約90〜250円）程度です。
+            アプリ自体は完全無料。Groq Whisper（\$0.04/時間）＋ LLM なら、1日30分話しても API実費は月90〜250円程度です。
           </p>
         </div>
 
-        <!-- Clean Table -->
         <div class="overflow-x-auto border hairline rounded-xl">
-          <table class="w-full text-left border-collapse min-w-[620px] text-sm">
+          <table class="w-full text-left border-collapse min-w-[600px] text-sm">
             <thead>
               <tr class="border-b hairline bg-zinc-50 text-zinc-500 text-xs">
-                <th class="py-3.5 px-5 font-medium w-1/4"></th>
-                <th class="py-3.5 px-5 font-semibold text-zinc-900 w-1/4 bg-sky-50/50">Air Voice（BYOK）</th>
-                <th class="py-3.5 px-5 font-medium w-1/4">海外製 音声入力SaaS</th>
-                <th class="py-3.5 px-5 font-medium w-1/4">ローカルWhisper系</th>
+                <th class="py-3 px-5 font-medium w-1/4"></th>
+                <th class="py-3 px-5 font-semibold text-zinc-900 w-1/4 bg-sky-50/50">Air Voice（OSS）</th>
+                <th class="py-3 px-5 font-medium w-1/4">海外製 音声入力SaaS</th>
+                <th class="py-3 px-5 font-medium w-1/4">ローカルWhisper系</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-zinc-200/80">
               <tr>
-                <td class="py-4 px-5 text-zinc-500">毎月の費用</td>
-                <td class="py-4 px-5 font-semibold text-zinc-900 bg-sky-50/50">約 90〜250円<span class="block text-xs font-normal text-zinc-500">APIを使った分だけ</span></td>
-                <td class="py-4 px-5 text-zinc-600">1,500〜2,300円<span class="block text-xs text-zinc-400">固定サブスク（\$10〜15）</span></td>
-                <td class="py-4 px-5 text-zinc-600">無料〜買い切り<span class="block text-xs text-zinc-400">要・高性能GPU / PC</span></td>
+                <td class="py-3.5 px-5 text-zinc-500">毎月の費用</td>
+                <td class="py-3.5 px-5 font-semibold text-zinc-900 bg-sky-50/50">約 90〜250円<span class="block text-xs font-normal text-zinc-500">API実費のみ・アプリ無料</span></td>
+                <td class="py-3.5 px-5 text-zinc-600">1,500〜2,300円<span class="block text-xs text-zinc-400">固定サブスク（\$10〜15）</span></td>
+                <td class="py-3.5 px-5 text-zinc-600">無料〜買い切り<span class="block text-xs text-zinc-400">要・高性能PC / モデルDL</span></td>
               </tr>
               <tr>
-                <td class="py-4 px-5 text-zinc-500">日本語の言い直し補正</td>
-                <td class="py-4 px-5 text-zinc-900 bg-sky-50/50">対応（日本語向けに調整済み）</td>
-                <td class="py-4 px-5 text-zinc-600">英語中心でやや不自然</td>
-                <td class="py-4 px-5 text-zinc-600">文字起こしのみが多い</td>
+                <td class="py-3.5 px-5 text-zinc-500">日本語の整形</td>
+                <td class="py-3.5 px-5 text-zinc-900 bg-sky-50/50">フィラー除去・言い直し補正</td>
+                <td class="py-3.5 px-5 text-zinc-600">英語中心でやや不自然</td>
+                <td class="py-3.5 px-5 text-zinc-600">文字起こしのみが多い</td>
               </tr>
               <tr>
-                <td class="py-4 px-5 text-zinc-500">固有名詞の辞書</td>
-                <td class="py-4 px-5 text-zinc-900 bg-sky-50/50">音声認識と整形の両方に反映</td>
-                <td class="py-4 px-5 text-zinc-600">一部対応</td>
-                <td class="py-4 px-5 text-zinc-600">設定が煩雑</td>
-              </tr>
-              <tr>
-                <td class="py-4 px-5 text-zinc-500">データの扱い</td>
-                <td class="py-4 px-5 text-zinc-900 bg-sky-50/50">自分のAPIへ直接送信（OSS）</td>
-                <td class="py-4 px-5 text-zinc-600">運営サーバー経由</td>
-                <td class="py-4 px-5 text-zinc-600">完全ローカル</td>
+                <td class="py-3.5 px-5 text-zinc-500">データの扱い</td>
+                <td class="py-3.5 px-5 text-zinc-900 bg-sky-50/50">自分のAPIへ直接送信</td>
+                <td class="py-3.5 px-5 text-zinc-600">運営サーバー経由</td>
+                <td class="py-3.5 px-5 text-zinc-600">完全ローカル</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <!-- Simple Cost Calculator -->
-        <div class="bg-zinc-50 border hairline rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div class="space-y-3 flex-1 max-w-md">
-            <div class="flex items-center justify-between text-sm">
-              <label for="minutes-range" class="font-medium text-zinc-800">1日に話す時間</label>
-              <span id="minutes-text" class="font-semibold text-zinc-900 tabular-nums">30分 / 日（月15時間）</span>
-            </div>
-            <input id="minutes-range" type="range" min="5" max="120" step="5" value="30" class="w-full" oninput="calcCost(this.value)" />
-            <div class="flex justify-between text-[11px] text-zinc-400">
-              <span>5分</span>
-              <span>30分</span>
-              <span>60分</span>
-              <span>120分</span>
-            </div>
-          </div>
-
-          <div class="flex items-baseline gap-8 border-t md:border-t-0 md:border-l hairline pt-4 md:pt-0 md:pl-8">
-            <div>
-              <div class="text-xs text-zinc-500">API実費の目安</div>
-              <div id="cost-jpy" class="text-2xl font-bold text-zinc-900 tabular-nums mt-0.5">約 170円 / 月</div>
-            </div>
-            <div>
-              <div class="text-xs text-zinc-500">\$15のSaaSとの差額</div>
-              <div id="diff-jpy" class="text-lg font-semibold text-sky-700 tabular-nums mt-0.5">年間 約 24,960円安</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Details / Features -->
-    <section id="details" class="py-20 border-b hairline">
-      <div class="max-w-5xl mx-auto px-5 space-y-12">
-        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-          普段の入力を邪魔しないつくり
-        </h2>
-
-        <div class="grid sm:grid-cols-2 gap-x-12 gap-y-10">
-          <div class="space-y-2">
-            <div class="text-xs font-mono text-zinc-400">01</div>
-            <h3 class="text-base font-semibold text-zinc-900">「えっと」や言い直しを自動で整理</h3>
-            <p class="text-sm text-zinc-600 leading-relaxed">
-              話すスピードのまま思考を出しても、「あのー」「えっと」を削り、「月曜、いや火曜に」を「火曜に」へ直した状態で貼り付けます。
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <div class="text-xs font-mono text-zinc-400">02</div>
-            <h3 class="text-base font-semibold text-zinc-900">固有名詞辞書を「認識」と「整形」の両方に注入</h3>
-            <p class="text-sm text-zinc-600 leading-relaxed">
-              よく使う社内用語や人名・読み仮名を登録しておくと、Whisper の <code class="text-xs bg-zinc-100 px-1 py-0.5 rounded">prompt</code> と LLM の整形プロンプトの両方に渡されるため、誤変換が減ります。
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <div class="text-xs font-mono text-zinc-400">03</div>
-            <h3 class="text-base font-semibold text-zinc-900">4つの文体切替と、履歴からの再整形</h3>
-            <p class="text-sm text-zinc-600 leading-relaxed">
-              チャット・メール・議事録・整形なしをワンクリックで切り替えられます。プロンプトの編集や、過去の原文を別モードで整形し直すことも可能です。
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <div class="text-xs font-mono text-zinc-400">04</div>
-            <h3 class="text-base font-semibold text-zinc-900">元のクリップボードを壊さない</h3>
-            <p class="text-sm text-zinc-600 leading-relaxed">
-              貼り付け処理のために一時的にクリップボードを使いますが、貼り付け直後に元のコピー内容を自動で戻すため、作業中のコピーが消えません。
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Editions (100% Free & OSS) -->
-    <section id="plans" class="py-20 border-b hairline bg-zinc-50/60">
-      <div class="max-w-5xl mx-auto px-5 space-y-10">
-        <div class="max-w-2xl space-y-3">
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-            すべて無料・オープンソース（MIT）
-          </h2>
-          <p class="text-sm sm:text-base text-zinc-600 leading-relaxed">
-            アプリの購入費や月額サブスクはありません。クラウド同期などの外部サーバーも使わず、<strong>ご自身の APIキー（実費のみ）</strong>で手元のPCだけで動きます。
-          </p>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-6">
-          <!-- Windows -->
-          <div class="bg-white border border-zinc-900 rounded-xl p-6 flex flex-col justify-between space-y-6">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-zinc-900">Windows版</h3>
-                <span class="text-xs font-medium text-sky-700">公開中</span>
-              </div>
-              <div class="text-2xl font-bold text-zinc-900">無料 <span class="text-xs font-normal text-zinc-500">（MIT / API実費のみ）</span></div>
-              <p class="text-xs text-zinc-500 leading-relaxed">すぐに使えるインストーラ（.exe / .msi）を配布しています。</p>
-              <ul class="space-y-2 text-sm text-zinc-600 pt-2 border-t hairline">
-                <li>・GitHub Releases から即ダウンロード</li>
-                <li>・設定・辞書・履歴はすべてローカル保存</li>
-                <li>・キーは Windows 資格情報マネージャーに保存</li>
-                <li class="text-zinc-400">・未署名ビルド（SmartScreen手動許可）</li>
-              </ul>
-            </div>
-            <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 text-sm font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors">
-              ダウンロードする
-            </a>
-          </div>
-
-          <!-- macOS -->
-          <div class="bg-white border hairline rounded-xl p-6 flex flex-col justify-between space-y-6">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-zinc-900">macOS版</h3>
-                <span class="text-xs text-zinc-500">準備中</span>
-              </div>
-              <div class="text-2xl font-bold text-zinc-900">無料 <span class="text-xs font-normal text-zinc-500">（MIT / API実費のみ）</span></div>
-              <p class="text-xs text-zinc-500 leading-relaxed">同じオープンソースのまま、Mac 向けパッケージを準備しています。</p>
-              <ul class="space-y-2 text-sm text-zinc-600 pt-2 border-t hairline">
-                <li>・キーチェーンへの安全なキー保存に対応予定</li>
-                <li>・<code class="text-xs bg-zinc-100 px-1 py-0.5 rounded">Cmd+V</code> 自動貼り付け対応</li>
-                <li>・設定・辞書・履歴はローカル完結</li>
-                <li>・Apple Silicon / Intel 対応予定</li>
-              </ul>
-            </div>
-            <button type="button" onclick="openModal('mac')" class="block w-full text-center py-2.5 text-sm font-medium border hairline rounded-lg text-zinc-800 hover:bg-zinc-50 transition-colors">
-              公開通知を受け取る
-            </button>
-          </div>
-
-          <!-- Source / Self-build -->
-          <div class="bg-white border hairline rounded-xl p-6 flex flex-col justify-between space-y-6">
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-zinc-900">ソースからビルド・改造</h3>
-                <span class="text-xs text-zinc-500">GitHub</span>
-              </div>
-              <div class="text-2xl font-bold text-zinc-900">無料 <span class="text-xs font-normal text-zinc-500">（MIT License）</span></div>
-              <p class="text-xs text-zinc-500 leading-relaxed">中身を確認したい方や、自分好みにカスタマイズしたい方向け。</p>
-              <ul class="space-y-2 text-sm text-zinc-600 pt-2 border-t hairline">
-                <li>・Tauri v2（Rust + React）の完全なソース公開</li>
-                <li>・自前のローカルLLM / Whisper 接続への改造も自由</li>
-                <li>・PR・Issue でのコントリビュート歓迎</li>
-                <li>・商用・非商用問わず利用可能</li>
-              </ul>
-            </div>
-            <a href="https://github.com/karakara-rin/air_voice" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 text-sm font-medium border hairline rounded-lg text-zinc-800 hover:bg-zinc-50 transition-colors">
-              GitHub でソースを見る
-            </a>
-          </div>
-        </div>
+        <ul class="grid sm:grid-cols-2 gap-x-10 gap-y-4 text-sm text-zinc-600">
+          <li><strong class="text-zinc-900">文体切替：</strong>チャット / メール / 議事録 / 整形なしをワンクリック切替。</li>
+          <li><strong class="text-zinc-900">固有名詞辞書：</strong>登録した用語を音声認識とAI整形の両方に反映。</li>
+          <li><strong class="text-zinc-900">元のクリップボード復元：</strong>貼り付け後、コピーしていた内容を自動で戻します。</li>
+          <li><strong class="text-zinc-900">履歴から再整形：</strong>過去の原文を別モードで整形し直せます。</li>
+        </ul>
       </div>
     </section>
 
     <!-- API Key Guide -->
-    <section id="api-guide" class="py-20 border-b hairline">
-      <div class="max-w-5xl mx-auto px-5 space-y-8">
-        <div class="max-w-2xl space-y-3">
+    <section id="api-guide" class="py-16 sm:py-20">
+      <div class="max-w-5xl mx-auto px-5 space-y-6">
+        <div class="max-w-2xl space-y-2">
           <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-            APIキーの取り方（所要時間 3分）
+            APIキーの取り方（3分）
           </h2>
-          <p class="text-sm sm:text-base text-zinc-600 leading-relaxed">
-            初めての方は、無料枠があって文字起こしも整形もこれ1本で動く <strong>Groq</strong> がおすすめです。取得したキーはPC内の資格情報ストアにのみ保存され、開発者側には送信されません。
+          <p class="text-sm text-zinc-600 leading-relaxed">
+            迷ったら、無料枠があって文字起こしと整形の両方がこれ1本で動く <strong>Groq</strong> がおすすめです。キーはPC内のOS資格情報ストアにのみ保存されます。
           </p>
         </div>
 
-        <div class="flex flex-wrap gap-2 border-b hairline pb-3">
+        <div class="flex flex-wrap gap-2">
           <button type="button" onclick="setGuide('groq')" id="g-groq" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-zinc-900 text-white">Groq（おすすめ）</button>
           <button type="button" onclick="setGuide('openai')" id="g-openai" class="px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-600 hover:bg-zinc-100">OpenAI</button>
           <button type="button" onclick="setGuide('gemini')" id="g-gemini" class="px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-600 hover:bg-zinc-100">Google Gemini</button>
         </div>
 
-        <div class="space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <p id="g-desc" class="text-sm text-zinc-600"></p>
-            <a id="g-url" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-medium text-sky-700 hover:underline">
-              <span id="g-url-label">GroqCloud Console を開く</span>
-              <span>↗</span>
-            </a>
-          </div>
-
-          <ol id="g-steps" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-            <!-- JS -->
-          </ol>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p id="g-desc" class="text-sm text-zinc-600"></p>
+          <a id="g-url" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sm font-medium text-sky-700 hover:underline">
+            <span id="g-url-label">GroqCloud Console を開く</span>
+            <span>↗</span>
+          </a>
         </div>
-      </div>
-    </section>
 
-    <!-- FAQ -->
-    <section id="faq" class="py-20">
-      <div class="max-w-3xl mx-auto px-5 space-y-8">
-        <h2 class="text-2xl font-bold tracking-tight text-zinc-900">よくある質問</h2>
-
-        <div class="divide-y divide-zinc-200 border-y hairline text-sm">
-          <details class="py-4 group" open>
-            <summary class="flex items-center justify-between cursor-pointer font-medium text-zinc-900 list-none">
-              <span>APIキーで高額請求が来ないか心配です。</span>
-              <span class="text-zinc-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
-            </summary>
-            <p class="mt-2.5 text-zinc-600 leading-relaxed">
-              Groq の Whisper は1時間あたり \$0.04（約6円）です。また、Groq や OpenAI の管理画面では「月の利用上限額」を設定できるため、上限を超えないように制限できます。
-            </p>
-          </details>
-
-          <details class="py-4 group">
-            <summary class="flex items-center justify-between cursor-pointer font-medium text-zinc-900 list-none">
-              <span>macOS版はいつ使えますか？</span>
-              <span class="text-zinc-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
-            </summary>
-            <p class="mt-2.5 text-zinc-600 leading-relaxed">
-              現在、Tauri v2 の Mac 対応（アクセシビリティ権限やキーチェーン連携）を進めています。上の「Mac版 通知登録」からメールアドレスを登録しておくと、公開時にご案内をお送りします。
-            </p>
-          </details>
-
-          <details class="py-4 group">
-            <summary class="flex items-center justify-between cursor-pointer font-medium text-zinc-900 list-none">
-              <span>本当にずっと無料ですか？月額課金はありませんか？</span>
-              <span class="text-zinc-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
-            </summary>
-            <p class="mt-2.5 text-zinc-600 leading-relaxed">
-              はい。Air Voice 自体は MIT ライセンスのオープンソースソフトなので、アプリの購入費や月額課金はありません。ご自身の APIキー（Groq / OpenAI / Gemini）の利用料（実費）だけで使えます。
-            </p>
-          </details>
-        </div>
+        <ol id="g-steps" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm"></ol>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
+  <!-- Minimal Footer -->
   <footer class="border-t hairline py-8 text-xs text-zinc-500">
     <div class="max-w-5xl mx-auto px-5 flex flex-wrap items-center justify-between gap-4">
       <div>Air Voice — MIT License</div>
       <div class="flex items-center gap-5">
         <a href="https://github.com/karakara-rin/air_voice" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900">GitHub</a>
-        <a href="#api-guide" class="hover:text-zinc-900">APIキーの取り方</a>
-        <a href="#plans" class="hover:text-zinc-900">エディション</a>
+        <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-900">Releases</a>
+        <button type="button" onclick="openModal()" class="hover:text-zinc-900">macOS版 公開通知</button>
       </div>
     </div>
   </footer>
 
-  <!-- Modal -->
+  <!-- macOS Waitlist Modal -->
   <div id="modal" class="hidden fixed inset-0 z-50 bg-zinc-900/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-white border hairline rounded-xl max-w-sm w-full p-6 space-y-4 shadow-lg">
       <div class="flex items-center justify-between">
-        <h3 id="modal-title" class="font-semibold text-zinc-900">リリース通知の登録</h3>
+        <h3 class="font-semibold text-zinc-900">macOS版の公開通知を登録</h3>
         <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-zinc-700 text-sm">閉じる</button>
       </div>
-      <p id="modal-desc" class="text-xs text-zinc-600 leading-relaxed"></p>
+      <p class="text-xs text-zinc-600 leading-relaxed">
+        macOS版（MITライセンス・無料）のリリース時にメールでお知らせします。
+      </p>
       <form onsubmit="handleWaitlist(event)" class="space-y-3">
         <input type="email" required placeholder="you@example.com" class="w-full px-3 py-2 text-sm border hairline rounded-lg focus:outline-none focus:border-zinc-900" />
         <button type="submit" class="w-full py-2 text-sm font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800">
@@ -517,46 +239,6 @@
   </div>
 
   <script>
-    const modes = {
-      chat: {
-        label: 'チャットモード',
-        text: '明日の定例ですが、3時半からに変更してよろしいでしょうか？アジェンダの資料は今日中にSlackで共有します。'
-      },
-      mail: {
-        label: 'メールモード',
-        text: 'お疲れ様です。\n明日の定例ミーティングですが、開始時間を15時30分に変更させていただいてもよろしいでしょうか。\nなお、アジェンダの資料につきましては本日中にSlackにて共有いたします。\nよろしくお願いいたします。'
-      },
-      memo: {
-        label: '議事録・メモモード',
-        text: '・明日の定例：15:30〜へ変更打診\n・アジェンダ資料：本日中にSlackで共有予定'
-      },
-      raw: {
-        label: '整形なし（原文）',
-        text: 'えっと、明日の定例なんですけど、あのー3時から、いや3時半からに変更していいですか？あと、アジェンダの資料は今日中にスラックで共有します。'
-      }
-    };
-
-    function setMode(m) {
-      document.getElementById('output-box').textContent = modes[m].text;
-      document.getElementById('mode-label').textContent = modes[m].label;
-      ['chat', 'mail', 'memo', 'raw'].forEach((id) => {
-        const el = document.getElementById('tab-' + id);
-        el.className = id === m
-          ? 'px-3 py-1 rounded-md bg-zinc-900 text-white font-medium'
-          : 'px-3 py-1 rounded-md text-zinc-600 hover:bg-zinc-200/60';
-      });
-    }
-
-    function calcCost(val) {
-      const m = Number(val);
-      const hrs = (m * 30) / 60;
-      document.getElementById('minutes-text').textContent = `${m}分 / 日（月${hrs}時間）`;
-      const jpy = Math.max(20, Math.round((hrs * 11.3) / 10) * 10);
-      const diff = Math.max(0, (2250 - jpy) * 12);
-      document.getElementById('cost-jpy').textContent = `約 ${jpy.toLocaleString()}円 / 月`;
-      document.getElementById('diff-jpy').textContent = `年間 約 ${diff.toLocaleString()}円安`;
-    }
-
     const guides = {
       groq: {
         desc: 'Groq のキーを1つ取得すると、文字起こし（Whisper）と日本語整形（LLM）の両方がすぐ動きます。',
@@ -610,9 +292,7 @@
       });
     }
 
-    function openModal(type) {
-      document.getElementById('modal-title').textContent = 'macOS版の公開通知を登録';
-      document.getElementById('modal-desc').textContent = 'macOS版（MITライセンス・無料）のリリース時にメールでお知らせします。';
+    function openModal() {
       document.getElementById('modal-done').classList.add('hidden');
       document.getElementById('modal').classList.remove('hidden');
     }
@@ -673,7 +353,6 @@
 
       function waveY(x, baseRatio, tilt, f1, f2, ampMul, offset, phaseShift) {
         const t = x / Math.max(w, 1);
-        // Stronger acoustic motion on the left/center, settling into a calm clean line toward the right
         const speechToCleanEnv = Math.sin(t * Math.PI) * (1.28 - 0.72 * t);
         const dist = Math.abs(x - mouseX);
         const pointerBoost = mouseActive * Math.max(0, 1 - dist / 240) * 20;
@@ -694,7 +373,6 @@
           botPts.push([x, yBot]);
         }
 
-        // Feathered ribbon fill
         ctx.beginPath();
         topPts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
         for (let i = botPts.length - 1; i >= 0; i--) {
@@ -704,14 +382,12 @@
         ctx.fillStyle = makeHorizontalFade(cfg.fillMid, cfg.fillCenter, cfg.fillMid);
         ctx.fill();
 
-        // Crisp upper crest hairline
         ctx.beginPath();
         topPts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
         ctx.strokeStyle = makeHorizontalFade(cfg.strokeMid, cfg.strokeCenter, cfg.strokeMid);
         ctx.lineWidth = cfg.lineWidth;
         ctx.stroke();
 
-        // Acoustic spectrum ticks between upper & lower ribbon
         if (cfg.ticks) {
           ctx.strokeStyle = makeHorizontalFade('rgba(2, 132, 199, 0.14)', 'rgba(2, 132, 199, 0.34)', 'rgba(2, 132, 199, 0.08)');
           ctx.lineWidth = 1.2;
@@ -745,7 +421,6 @@
         currentSpeed += (waveTargetSpeed - currentSpeed) * 0.07;
         phase += currentSpeed;
 
-        // Soft back silk ribbon
         drawRibbon({
           yRatio: 0.25,
           thickness: 0.13,
@@ -762,7 +437,6 @@
           ticks: false
         });
 
-        // Main front acoustic ribbon with visible spectrum ticks
         drawRibbon({
           yRatio: 0.44,
           thickness: 0.09,
@@ -779,7 +453,6 @@
           ticks: true
         });
 
-        // Secondary slate air hairline
         drawHairline({
           yRatio: 0.66,
           tilt: -0.04,
@@ -817,7 +490,6 @@
       target.textContent = '';
       timeEl.textContent = '';
 
-      // Step 1: Recording (voice waves surge)
       waveTargetAmp = 64;
       waveTargetSpeed = 0.075;
       dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0';
@@ -826,7 +498,6 @@
       status.textContent = '録音中…「えっと、明日の定例なんですけど、あのー3時から、いや3時半からで…」';
 
       setTimeout(() => {
-        // Step 2: Processing
         waveTargetAmp = 44;
         waveTargetSpeed = 0.04;
         dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shrink-0';
@@ -836,7 +507,6 @@
       }, 1500);
 
       setTimeout(() => {
-        // Step 3: Paste complete (waves settle back to calm air)
         waveTargetAmp = 34;
         waveTargetSpeed = 0.022;
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
@@ -851,7 +521,6 @@
     }
 
     setGuide('groq');
-    calcCost(30);
   </script>
 </body>
 </html>
