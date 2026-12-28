@@ -74,29 +74,20 @@
             </p>
           </div>
 
-          <!-- Right Column: Minimal Demo Box (No Photo) -->
+          <!-- Right Column: Ultra-Simple Before / After -->
           <div class="lg:col-span-6">
-            <div class="border hairline rounded-lg p-5 sm:p-6 bg-zinc-50/50 space-y-4">
-              <div class="flex items-center justify-between text-xs text-zinc-400">
-                <span>Ctrl + Shift + Space で録音</span>
-                <button type="button" id="hero-play-btn" onclick="runHeroDemo()" class="font-medium text-sky-700 hover:text-sky-900 cursor-pointer">
-                  ▶ デモ再生
-                </button>
+            <div class="border hairline rounded-lg p-6 space-y-5 text-sm">
+              <div class="space-y-1.5">
+                <div class="text-xs text-zinc-400">話した内容（Ctrl + Shift + Space）</div>
+                <p class="text-zinc-500 leading-relaxed">
+                  「えっと、明日の定例なんですけど、あのー3時から、いや3時半からで…」
+                </p>
               </div>
-
-              <div class="space-y-3">
-                <div class="text-xs text-zinc-400 leading-relaxed">
-                  話した内容：「えっと、明日の定例なんですけど、あのー3時から、いや3時半からで…」
-                </div>
-                <div class="border hairline rounded-md bg-white p-4 text-sm text-zinc-900 leading-relaxed flex items-start gap-2.5">
-                  <span id="hero-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-1.5"></span>
-                  <div id="hero-wave" class="hidden items-center gap-0.5 h-4 shrink-0 mt-0.5" aria-hidden="true">
-                    <span class="w-0.5 h-2 bg-sky-500 rounded-full animate-pulse"></span>
-                    <span class="w-0.5 h-3.5 bg-sky-400 rounded-full animate-pulse"></span>
-                    <span class="w-0.5 h-1.5 bg-sky-500 rounded-full animate-pulse"></span>
-                  </div>
-                  <span id="hero-status">明日の定例ですが、3時半からに変更してよろしいでしょうか？</span>
-                </div>
+              <div class="border-t hairline pt-4 space-y-1.5">
+                <div class="text-xs text-zinc-400">自動で整えて貼り付け</div>
+                <p class="text-zinc-900 font-medium leading-relaxed">
+                  「明日の定例ですが、3時半からに変更してよろしいでしょうか？」
+                </p>
               </div>
             </div>
           </div>
@@ -282,41 +273,6 @@
     function handleWaitlist(e) {
       e.preventDefault();
       document.getElementById('modal-done').classList.remove('hidden');
-    }
-
-    let heroDemoRunning = false;
-    function runHeroDemo() {
-      if (heroDemoRunning) return;
-      heroDemoRunning = true;
-
-      const dot = document.getElementById('hero-dot');
-      const wave = document.getElementById('hero-wave');
-      const status = document.getElementById('hero-status');
-      const btn = document.getElementById('hero-play-btn');
-
-      btn.disabled = true;
-      btn.classList.add('opacity-50');
-
-      dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0';
-      wave.classList.remove('hidden');
-      wave.classList.add('flex');
-      status.textContent = '録音中…「えっと、明日の定例なんですけど、あのー3時から、いや3時半からで…」';
-
-      setTimeout(() => {
-        dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse shrink-0';
-        wave.classList.add('hidden');
-        wave.classList.remove('flex');
-        status.textContent = 'Groq で整形中…';
-      }, 1500);
-
-      setTimeout(() => {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-        status.textContent = '「明日の定例ですが、3時半からに変更してよろしいでしょうか？」';
-        btn.textContent = '↻ もう一度';
-        btn.disabled = false;
-        btn.classList.remove('opacity-50');
-        heroDemoRunning = false;
-      }, 2400);
     }
 
     setGuide('groq');
