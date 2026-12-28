@@ -77,7 +77,7 @@
         <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div class="lg:col-span-5 space-y-5">
             <p class="text-[13px] font-medium text-zinc-500">
-              Windows 公開中（MIT） / macOS・同期 準備中
+              Windows 公開中（MIT License） / macOS 準備中
             </p>
 
             <h1 class="text-3xl sm:text-[40px] font-bold tracking-tight text-zinc-900 leading-[1.18]">
@@ -94,7 +94,7 @@
                 <span>Windows版を無料ダウンロード</span>
               </a>
               <button type="button" onclick="openModal('mac')" class="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200/70 rounded-lg transition-colors">
-                <span>macOS版・月額同期 事前登録</span>
+                <span>macOS版 事前登録</span>
               </button>
             </div>
             <p class="text-[11px] text-zinc-400 leading-relaxed">
@@ -333,80 +333,80 @@
       </div>
     </section>
 
-    <!-- Plans -->
+    <!-- Editions (100% Free & OSS) -->
     <section id="plans" class="py-20 border-b hairline bg-zinc-50/60">
       <div class="max-w-5xl mx-auto px-5 space-y-10">
         <div class="max-w-2xl space-y-3">
           <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">
-            用途に合わせた3つの使い方
+            すべて無料・オープンソース（MIT）
           </h2>
           <p class="text-sm sm:text-base text-zinc-600 leading-relaxed">
-            どの形でも <strong>APIキーは各自でご用意</strong> いただきます。開発者の方はそのまま無料で、設定同期や署名済みアプリが欲しい方は月額でお任せいただけます。
+            アプリの購入費や月額サブスクはありません。クラウド同期などの外部サーバーも使わず、<strong>ご自身の APIキー（実費のみ）</strong>で手元のPCだけで動きます。
           </p>
         </div>
 
         <div class="grid md:grid-cols-3 gap-6">
-          <!-- OSS -->
-          <div class="bg-white border hairline rounded-xl p-6 flex flex-col justify-between space-y-6">
+          <!-- Windows -->
+          <div class="bg-white border border-zinc-900 rounded-xl p-6 flex flex-col justify-between space-y-6">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-zinc-900">OSS / ローカル版</h3>
-                <span class="text-xs text-zinc-500">公開中</span>
+                <h3 class="font-semibold text-zinc-900">Windows版</h3>
+                <span class="text-xs font-medium text-sky-700">公開中</span>
               </div>
-              <div class="text-2xl font-bold text-zinc-900">無料 <span class="text-xs font-normal text-zinc-500">（API実費のみ）</span></div>
-              <p class="text-xs text-zinc-500 leading-relaxed">1台のPCで気軽に試したい方向け。</p>
+              <div class="text-2xl font-bold text-zinc-900">無料 <span class="text-xs font-normal text-zinc-500">（MIT / API実費のみ）</span></div>
+              <p class="text-xs text-zinc-500 leading-relaxed">すぐに使えるインストーラ（.exe / .msi）を配布しています。</p>
               <ul class="space-y-2 text-sm text-zinc-600 pt-2 border-t hairline">
-                <li>・GitHub Releases から無料DL</li>
-                <li>・辞書・履歴はローカル保存</li>
-                <li>・MITライセンスで中身を確認可能</li>
+                <li>・GitHub Releases から即ダウンロード</li>
+                <li>・設定・辞書・履歴はすべてローカル保存</li>
+                <li>・キーは Windows 資格情報マネージャーに保存</li>
                 <li class="text-zinc-400">・未署名ビルド（SmartScreen手動許可）</li>
               </ul>
             </div>
-            <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 text-sm font-medium border hairline rounded-lg text-zinc-800 hover:bg-zinc-50 transition-colors">
+            <a href="https://github.com/karakara-rin/air_voice/releases" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 text-sm font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors">
               ダウンロードする
             </a>
           </div>
 
-          <!-- Self-host -->
+          <!-- macOS -->
           <div class="bg-white border hairline rounded-xl p-6 flex flex-col justify-between space-y-6">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-zinc-900">自前サーバー構築</h3>
+                <h3 class="font-semibold text-zinc-900">macOS版</h3>
                 <span class="text-xs text-zinc-500">準備中</span>
               </div>
-              <div class="text-2xl font-bold text-zinc-900">無料 <span class="text-xs font-normal text-zinc-500">（OSS公開予定）</span></div>
-              <p class="text-xs text-zinc-500 leading-relaxed">同期サーバーやLLMプロキシを自分で立てたい方向け。</p>
+              <div class="text-2xl font-bold text-zinc-900">無料 <span class="text-xs font-normal text-zinc-500">（MIT / API実費のみ）</span></div>
+              <p class="text-xs text-zinc-500 leading-relaxed">同じオープンソースのまま、Mac 向けパッケージを準備しています。</p>
               <ul class="space-y-2 text-sm text-zinc-600 pt-2 border-t hairline">
-                <li>・自分のVPS等で設定・辞書を同期</li>
-                <li>・OpenAI互換エンドポイント対応予定</li>
-                <li>・社内ネットワーク完結も可能</li>
-                <li>・ソースから自由にビルド可能</li>
+                <li>・キーチェーンへの安全なキー保存に対応予定</li>
+                <li>・<code class="text-xs bg-zinc-100 px-1 py-0.5 rounded">Cmd+V</code> 自動貼り付け対応</li>
+                <li>・設定・辞書・履歴はローカル完結</li>
+                <li>・Apple Silicon / Intel 対応予定</li>
               </ul>
             </div>
-            <button type="button" onclick="openModal('selfhost')" class="block w-full text-center py-2.5 text-sm font-medium border hairline rounded-lg text-zinc-800 hover:bg-zinc-50 transition-colors">
+            <button type="button" onclick="openModal('mac')" class="block w-full text-center py-2.5 text-sm font-medium border hairline rounded-lg text-zinc-800 hover:bg-zinc-50 transition-colors">
               公開通知を受け取る
             </button>
           </div>
 
-          <!-- Managed -->
-          <div class="bg-white border border-zinc-900 rounded-xl p-6 flex flex-col justify-between space-y-6">
+          <!-- Source / Self-build -->
+          <div class="bg-white border hairline rounded-xl p-6 flex flex-col justify-between space-y-6">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-zinc-900">おまかせ月額プラン</h3>
-                <span class="text-xs font-medium text-sky-700">準備中</span>
+                <h3 class="font-semibold text-zinc-900">ソースからビルド・改造</h3>
+                <span class="text-xs text-zinc-500">GitHub</span>
               </div>
-              <div class="text-2xl font-bold text-zinc-900">¥380 <span class="text-xs font-normal text-zinc-500">/ 月（予定）＋ API実費</span></div>
-              <p class="text-xs text-zinc-500 leading-relaxed">Mac/Win間で辞書を同期し、警告なしで安心して使いたい方向け。</p>
-              <ul class="space-y-2 text-sm text-zinc-700 pt-2 border-t hairline">
-                <li>・<strong>署名・公証済みインストーラ</strong>（警告なし）</li>
-                <li>・<strong>クラウド同期</strong>（辞書・プロンプト・履歴）</li>
-                <li>・自動アップデート対応</li>
-                <li>・APIキー設定の個別サポート</li>
+              <div class="text-2xl font-bold text-zinc-900">無料 <span class="text-xs font-normal text-zinc-500">（MIT License）</span></div>
+              <p class="text-xs text-zinc-500 leading-relaxed">中身を確認したい方や、自分好みにカスタマイズしたい方向け。</p>
+              <ul class="space-y-2 text-sm text-zinc-600 pt-2 border-t hairline">
+                <li>・Tauri v2（Rust + React）の完全なソース公開</li>
+                <li>・自前のローカルLLM / Whisper 接続への改造も自由</li>
+                <li>・PR・Issue でのコントリビュート歓迎</li>
+                <li>・商用・非商用問わず利用可能</li>
               </ul>
             </div>
-            <button type="button" onclick="openModal('monthly')" class="block w-full text-center py-2.5 text-sm font-medium bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors">
-              事前登録する
-            </button>
+            <a href="https://github.com/karakara-rin/air_voice" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 text-sm font-medium border hairline rounded-lg text-zinc-800 hover:bg-zinc-50 transition-colors">
+              GitHub でソースを見る
+            </a>
           </div>
         </div>
       </div>
@@ -474,11 +474,11 @@
 
           <details class="py-4 group">
             <summary class="flex items-center justify-between cursor-pointer font-medium text-zinc-900 list-none">
-              <span>月額プランでも APIキーは自分で用意するのですか？</span>
+              <span>本当にずっと無料ですか？月額課金はありませんか？</span>
               <span class="text-zinc-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
             </summary>
             <p class="mt-2.5 text-zinc-600 leading-relaxed">
-              はい。月額プランでも APIキーは各自でご用意いただきます。その代わり、サーバー構築なしで使える辞書・履歴のクラウド同期、OS警告の出ない署名済みアプリ、導入サポートを提供します。
+              はい。Air Voice 自体は MIT ライセンスのオープンソースソフトなので、アプリの購入費や月額課金はありません。ご自身の APIキー（Groq / OpenAI / Gemini）の利用料（実費）だけで使えます。
             </p>
           </details>
         </div>
@@ -611,18 +611,8 @@
     }
 
     function openModal(type) {
-      const titles = {
-        mac: 'macOS版の公開通知を登録',
-        selfhost: '自前サーバー版の公開通知を登録',
-        monthly: 'おまかせ月額プランの事前登録'
-      };
-      const descs = {
-        mac: 'macOS版（署名・公証済み）のリリース時にメールでお知らせします。',
-        selfhost: '同期サーバーのOSS公開時にメールでお知らせします。',
-        monthly: '署名済みインストーラ＋クラウド同期プランの公開時にご案内します。'
-      };
-      document.getElementById('modal-title').textContent = titles[type];
-      document.getElementById('modal-desc').textContent = descs[type];
+      document.getElementById('modal-title').textContent = 'macOS版の公開通知を登録';
+      document.getElementById('modal-desc').textContent = 'macOS版（MITライセンス・無料）のリリース時にメールでお知らせします。';
       document.getElementById('modal-done').classList.add('hidden');
       document.getElementById('modal').classList.remove('hidden');
     }
