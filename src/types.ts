@@ -77,22 +77,22 @@ export const STT_MODELS: Record<SttProvider, { label: string; value: string }[]>
     { label: "whisper-large-v3（高精度）", value: "whisper-large-v3" },
   ],
   open_ai: [
-    { label: "gpt-4o-mini-transcribe", value: "gpt-4o-mini-transcribe" },
-    { label: "whisper-1", value: "whisper-1" },
+    { label: "gpt-transcribe（最新・高精度・低コスト）", value: "gpt-transcribe" },
+    { label: "whisper-1（レガシー互換）", value: "whisper-1" },
   ],
 };
 
 export const LLM_MODELS: Record<LlmProvider, { label: string; value: string }[]> = {
   groq: [
-    { label: "llama-3.3-70b-versatile（高速・推奨）", value: "llama-3.3-70b-versatile" },
-    { label: "llama-3.1-8b-instant（超高速）", value: "llama-3.1-8b-instant" },
+    { label: "openai/gpt-oss-120b（標準・推奨）", value: "openai/gpt-oss-120b" },
+    { label: "openai/gpt-oss-20b（超高速）", value: "openai/gpt-oss-20b" },
   ],
   open_ai: [
-    { label: "gpt-4o-mini（高速・低コスト）", value: "gpt-4o-mini" },
-    { label: "gpt-4.1-mini", value: "gpt-4.1-mini" },
+    { label: "gpt-6-luna（超高速・低コスト）", value: "gpt-6-luna" },
+    { label: "gpt-6.1-terra（高品質・自然な文章）", value: "gpt-6.1-terra" },
   ],
   gemini: [
-    { label: "gemini-2.5-flash（高速・推奨）", value: "gemini-2.5-flash" },
-    { label: "gemini-2.5-flash-lite（超高速）", value: "gemini-2.5-flash-lite" },
+    { label: "gemini-helium（最新・標準・無料枠対応）", value: "gemini-helium" },
+    { label: "gemini-3.5-flash-lite（超高速・無料枠対応）", value: "gemini-3.5-flash-lite" },
   ],
 };

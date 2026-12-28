@@ -78,6 +78,9 @@ pub async fn transcribe_wav(
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
         eprintln!("STT API error ({status}): {body}");
+        if let Some(detail) = crate::formatter::extract_api_error_message(&body) {
+            return Err(anyhow!("STT APIエラー (HTTP {}: {})", status.as_u16(), detail));
+        }
         return Err(anyhow!("STT APIエラー (HTTP {})", status.as_u16()));
     }
 

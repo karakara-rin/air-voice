@@ -14,9 +14,28 @@ pub fn is_valid_model_id(model: &str) -> bool {
     let trimmed = model.trim();
     !trimmed.is_empty()
         && trimmed.len() <= 128
+        && !trimmed.starts_with('/')
+        && !trimmed.ends_with('/')
+        && !trimmed.contains("//")
+        && !trimmed.contains("..")
         && trimmed
             .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '/'))
+}
+
+pub fn extract_api_error_message(body: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(body).ok()?;
+    let msg = v
+        .get("error")
+        .and_then(|e| e.get("message"))
+        .and_then(|m| m.as_str())
+        .or_else(|| v.get("message").and_then(|m| m.as_str()))?;
+    let clean = sanitize_inline(msg);
+    if clean.is_empty() {
+        return None;
+    }
+    let truncated: String = clean.chars().take(140).collect();
+    Some(truncated)
 }
 
 pub fn build_system_prompt(settings: &AppSettings, dictionary: &[DictionaryEntry], mode: &ToneMode) -> String {
@@ -113,6 +132,7 @@ pub async fn format_transcript(
                 &settings.llm_model,
                 &system_prompt,
                 &wrapped_user_text,
+                None,
             )
             .await
         }
@@ -122,13 +142,20 @@ pub async fn format_transcript(
                 .as_deref()
                 .filter(|s| !s.trim().is_empty())
                 .ok_or_else(|| anyhow!("OpenAI APIキーが設定されていません"))?;
+            let model_trimmed = settings.llm_model.trim();
+            let reasoning_effort = if model_trimmed.starts_with("gpt-6") || model_trimmed.starts_with("gpt-5") {
+                Some("none")
+            } else {
+                None
+            };
             call_openai_compatible(
                 client,
                 "https://api.openai.com/v1/chat/completions",
                 key,
-                &settings.llm_model,
+                model_trimmed,
                 &system_prompt,
                 &wrapped_user_text,
+                reasoning_effort,
             )
             .await
         }
@@ -154,6 +181,8 @@ pub async fn format_transcript(
 struct ChatCompletionRequest<'a> {
     model: &'a str,
     temperature: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reasoning_effort: Option<&'a str>,
     messages: Vec<ChatMessage<'a>>,
 }
 
@@ -185,10 +214,12 @@ async fn call_openai_compatible(
     model: &str,
     system_prompt: &str,
     user_text: &str,
+    reasoning_effort: Option<&str>,
 ) -> Result<String> {
     let payload = ChatCompletionRequest {
         model,
         temperature: 0.2,
+        reasoning_effort,
         messages: vec![
             ChatMessage {
                 role: "system",
@@ -213,6 +244,9 @@ async fn call_openai_compatible(
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
         eprintln!("LLM API error ({status}): {body}");
+        if let Some(detail) = extract_api_error_message(&body) {
+            return Err(anyhow!("整形LLMエラー (HTTP {}: {})", status.as_u16(), detail));
+        }
         return Err(anyhow!("整形LLMエラー (HTTP {})", status.as_u16()));
     }
 
@@ -280,9 +314,12 @@ async fn call_gemini(
     system_prompt: &str,
     user_text: &str,
 ) -> Result<String> {
+    let model_trimmed = model.trim();
+    if model_trimmed.contains('/') {
+        return Err(anyhow!("不正なGeminiモデル名が指定されています"));
+    }
     let url = format!(
-        "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent",
-        model.trim()
+        "https://generativelanguage.googleapis.com/v1beta/models/{model_trimmed}:generateContent"
     );
 
     let payload = GeminiRequest {
@@ -307,6 +344,9 @@ async fn call_gemini(
     if !status.is_success() {
         let body = res.text().await.unwrap_or_default();
         eprintln!("Gemini API error ({status}): {body}");
+        if let Some(detail) = extract_api_error_message(&body) {
+            return Err(anyhow!("Gemini APIエラー (HTTP {}: {})", status.as_u16(), detail));
+        }
         return Err(anyhow!("Gemini APIエラー (HTTP {})", status.as_u16()));
     }
 
@@ -347,13 +387,28 @@ mod tests {
 
     #[test]
     fn test_model_id_validation() {
-        assert!(is_valid_model_id("gemini-2.5-flash"));
-        assert!(is_valid_model_id("llama-3.3-70b-versatile"));
-        assert!(is_valid_model_id("gpt-4.1-mini"));
+        assert!(is_valid_model_id("gemini-helium"));
+        assert!(is_valid_model_id("gemini-3.5-flash-lite"));
+        assert!(is_valid_model_id("openai/gpt-oss-120b"));
+        assert!(is_valid_model_id("openai/gpt-oss-20b"));
+        assert!(is_valid_model_id("gpt-6-luna"));
+        assert!(is_valid_model_id("gpt-6.1-terra"));
         assert!(!is_valid_model_id(""));
         assert!(!is_valid_model_id("../other"));
-        assert!(!is_valid_model_id("gemini-2.5-flash?key=evil"));
-        assert!(!is_valid_model_id("model/with/slash"));
+        assert!(!is_valid_model_id("/leading/slash"));
+        assert!(!is_valid_model_id("trailing/slash/"));
+        assert!(!is_valid_model_id("double//slash"));
+        assert!(!is_valid_model_id("gemini-helium?key=evil"));
+    }
+
+    #[test]
+    fn test_extract_api_error_message() {
+        let json = r#"{"error":{"message":"The model `foo` does not exist","code":404}}"#;
+        assert_eq!(
+            extract_api_error_message(json).as_deref(),
+            Some("The model `foo` does not exist")
+        );
+        assert_eq!(extract_api_error_message("not json"), None);
     }
 
     #[test]

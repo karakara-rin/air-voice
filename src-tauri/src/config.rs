@@ -82,7 +82,7 @@ impl Default for AppSettings {
             stt_provider: SttProvider::Groq,
             stt_model: "whisper-large-v3-turbo".to_string(),
             llm_provider: LlmProvider::Groq,
-            llm_model: "llama-3.3-70b-versatile".to_string(),
+            llm_model: "openai/gpt-oss-120b".to_string(),
             tone_mode: ToneMode::Chat,
             hotkey: "Ctrl+Shift+Space".to_string(),
             trigger_mode: TriggerMode::Toggle,
@@ -175,7 +175,11 @@ impl ConfigStore {
     }
 
     pub fn load_settings(&self) -> AppSettings {
-        read_json_or_default(&self.settings_path())
+        let mut settings: AppSettings = read_json_or_default(&self.settings_path());
+        if migrate_legacy_models(&mut settings) && self.settings_path().exists() {
+            let _ = self.save_settings(&settings);
+        }
+        settings
     }
 
     pub fn save_settings(&self, settings: &AppSettings) -> Result<()> {
@@ -301,6 +305,79 @@ fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
     Ok(())
 }
 
+fn migrate_legacy_models(settings: &mut AppSettings) -> bool {
+    let mut changed = false;
+
+    match settings.stt_provider {
+        SttProvider::Groq => {
+            if !matches!(
+                settings.stt_model.as_str(),
+                "whisper-large-v3-turbo" | "whisper-large-v3"
+            ) {
+                settings.stt_model = "whisper-large-v3-turbo".to_string();
+                changed = true;
+            }
+        }
+        SttProvider::OpenAi => {
+            if matches!(
+                settings.stt_model.as_str(),
+                "gpt-4o-mini-transcribe" | "gpt-4o-transcribe"
+            ) || !matches!(settings.stt_model.as_str(), "gpt-transcribe" | "whisper-1")
+            {
+                settings.stt_model = "gpt-transcribe".to_string();
+                changed = true;
+            }
+        }
+    }
+
+    match settings.llm_provider {
+        LlmProvider::Groq => {
+            let replacement = match settings.llm_model.as_str() {
+                "llama-3.1-8b-instant" => Some("openai/gpt-oss-20b"),
+                "llama-3.3-70b-versatile" => Some("openai/gpt-oss-120b"),
+                m if !matches!(m, "openai/gpt-oss-120b" | "openai/gpt-oss-20b") => {
+                    Some("openai/gpt-oss-120b")
+                }
+                _ => None,
+            };
+            if let Some(next) = replacement {
+                settings.llm_model = next.to_string();
+                changed = true;
+            }
+        }
+        LlmProvider::OpenAi => {
+            let replacement = match settings.llm_model.as_str() {
+                "gpt-4o-mini" | "gpt-4.1-mini" | "gpt-5-nano" => Some("gpt-6-luna"),
+                "gpt-5-mini" | "gpt-5" => Some("gpt-6.1-terra"),
+                m if !matches!(m, "gpt-6-luna" | "gpt-6.1-terra") => Some("gpt-6-luna"),
+                _ => None,
+            };
+            if let Some(next) = replacement {
+                settings.llm_model = next.to_string();
+                changed = true;
+            }
+        }
+        LlmProvider::Gemini => {
+            let replacement = match settings.llm_model.as_str() {
+                "gemini-2.5-flash-lite" => Some("gemini-3.5-flash-lite"),
+                "gemini-2.5-flash" | "gemini-2.5-pro" | "gemini-3.8-flash" | "gemini-3.6-flash" => {
+                    Some("gemini-helium")
+                }
+                m if !matches!(m, "gemini-helium" | "gemini-3.5-flash-lite") => {
+                    Some("gemini-helium")
+                }
+                _ => None,
+            };
+            if let Some(next) = replacement {
+                settings.llm_model = next.to_string();
+                changed = true;
+            }
+        }
+    }
+
+    changed
+}
+
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
@@ -324,5 +401,36 @@ mod tests {
         assert_eq!(file_mode, 0o600);
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_migrate_legacy_models() {
+        let mut settings = AppSettings {
+            llm_provider: LlmProvider::Groq,
+            llm_model: "llama-3.3-70b-versatile".to_string(),
+            ..AppSettings::default()
+        };
+        assert!(migrate_legacy_models(&mut settings));
+        assert_eq!(settings.llm_model, "openai/gpt-oss-120b");
+        assert!(!migrate_legacy_models(&mut settings));
+
+        let mut gemini = AppSettings {
+            llm_provider: LlmProvider::Gemini,
+            llm_model: "gemini-2.5-flash".to_string(),
+            ..AppSettings::default()
+        };
+        assert!(migrate_legacy_models(&mut gemini));
+        assert_eq!(gemini.llm_model, "gemini-helium");
+
+        let mut openai = AppSettings {
+            stt_provider: SttProvider::OpenAi,
+            stt_model: "gpt-4o-mini-transcribe".to_string(),
+            llm_provider: LlmProvider::OpenAi,
+            llm_model: "gpt-4o-mini".to_string(),
+            ..AppSettings::default()
+        };
+        assert!(migrate_legacy_models(&mut openai));
+        assert_eq!(openai.stt_model, "gpt-transcribe");
+        assert_eq!(openai.llm_model, "gpt-6-luna");
     }
 }
