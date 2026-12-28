@@ -37,7 +37,7 @@ import {
   ToneMode,
 } from "./types";
 
-type Tab = "history" | "dictionary" | "settings";
+type Tab = "history" | "dictionary" | "test" | "settings";
 
 const INITIAL_WAVE = Array(14).fill(0.12);
 
@@ -409,7 +409,7 @@ export default function App() {
   const isBusy = status === "transcribing" || status === "formatting";
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col md:flex-row">
+    <div className="min-h-screen md:h-screen md:overflow-hidden bg-[#F5F5F7] text-[#1D1D1F] flex flex-col md:flex-row">
       {/* Toast (macOS HUD style) */}
       {toast && (
         <div className="animate-toast-in fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 max-w-sm sm:max-w-md mx-auto sm:mx-0 text-center sm:text-left bg-[#1C1C1E]/95 backdrop-blur-xl text-white text-[12px] font-medium px-3.5 py-2 rounded-xl shadow-[0_10px_28px_rgba(0,0,0,0.2)] border border-white/10">
@@ -418,7 +418,7 @@ export default function App() {
       )}
 
       {/* Desktop Left Sidebar */}
-      <aside className="hidden md:flex md:w-56 lg:w-60 shrink-0 flex-col justify-between border-r border-black/[0.07] bg-white/75 backdrop-blur-xl h-screen sticky top-0 p-3.5 select-none">
+      <aside className="hidden md:flex md:w-56 lg:w-60 shrink-0 flex-col justify-between border-r border-black/[0.07] bg-white/75 backdrop-blur-xl h-full overflow-y-auto overscroll-none p-3.5 select-none">
         <div className="space-y-5">
           {/* Brand & Status */}
           <div className="flex items-center gap-2.5 px-1.5 pt-1">
@@ -523,6 +523,20 @@ export default function App() {
             </button>
 
             <button
+              onClick={() => setTab("test")}
+              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-[13px] font-medium cursor-pointer transition-all ${
+                tab === "test"
+                  ? "bg-[#007AFF]/10 text-[#0066D6]"
+                  : "text-[#52525B] hover:bg-black/[0.04] hover:text-[#1D1D1F]"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Mic className="w-4 h-4 shrink-0" />
+                テスト録音
+              </span>
+            </button>
+
+            <button
               onClick={() => setTab("settings")}
               className={`w-full flex items-center justify-between px-2.5 py-2 rounded-[10px] text-[13px] font-medium cursor-pointer transition-all ${
                 tab === "settings"
@@ -607,7 +621,7 @@ export default function App() {
           <nav className="flex w-full items-center bg-black/[0.05] p-[3px] rounded-[10px]">
             <button
               onClick={() => setTab("history")}
-              className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-[7px] text-[11.5px] sm:text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "history"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -623,7 +637,7 @@ export default function App() {
             </button>
             <button
               onClick={() => setTab("dictionary")}
-              className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-[7px] text-[11.5px] sm:text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "dictionary"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -638,8 +652,19 @@ export default function App() {
               )}
             </button>
             <button
+              onClick={() => setTab("test")}
+              className={`flex-1 flex items-center justify-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-[7px] text-[11.5px] sm:text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+                tab === "test"
+                  ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
+                  : "text-[#6E6E73] hover:text-[#1D1D1F]"
+              }`}
+            >
+              <Mic className="w-3.5 h-3.5 shrink-0" />
+              テスト録音
+            </button>
+            <button
               onClick={() => setTab("settings")}
-              className={`flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
+              className={`flex-1 flex items-center justify-center gap-1 px-1.5 sm:px-2.5 py-1.5 rounded-[7px] text-[11.5px] sm:text-[12px] font-medium whitespace-nowrap cursor-pointer transition-all ${
                 tab === "settings"
                   ? "bg-white text-[#1D1D1F] shadow-[0_1px_3px_rgba(0,0,0,0.08)]"
                   : "text-[#6E6E73] hover:text-[#1D1D1F]"
@@ -653,9 +678,10 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0">
+      <main className="flex-1 min-w-0 md:h-full md:overflow-y-auto md:overscroll-none">
         <div className="max-w-3xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
-        {/* Voice Control Studio Card */}
+        {/* TAB: TEST RECORDING (Voice Control Studio Card) */}
+        {tab === "test" && (
         <section className="rounded-2xl border border-black/[0.07] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)] p-3.5 sm:p-4 space-y-3.5">
           {/* Mode Selector & Hotkey Row */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
@@ -812,6 +838,7 @@ export default function App() {
             )}
           </div>
         </section>
+        )}
 
         {/* Quick 1-Key Onboarding Banner */}
         {missingRequiredKey && (
