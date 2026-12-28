@@ -44,9 +44,8 @@
 
   <main>
     <!-- Hero -->
-    <section class="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 border-b hairline bg-white">
-      <canvas id="hero-wave-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
-      <div class="max-w-5xl mx-auto px-5 relative z-10">
+    <section class="pt-12 pb-16 sm:pt-16 sm:pb-24 border-b hairline bg-white">
+      <div class="max-w-5xl mx-auto px-5">
         <div class="grid lg:grid-cols-12 gap-10 items-center">
           <div class="lg:col-span-5 space-y-5">
             <p class="text-xs text-zinc-500">
@@ -284,173 +283,6 @@
       document.getElementById('modal-done').classList.remove('hidden');
     }
 
-    // Voice-wave background (Speech -> Clean Text flow)
-    let waveTargetAmp = 34;
-    let waveTargetSpeed = 0.022;
-    (function initHeroWaves() {
-      const canvas = document.getElementById('hero-wave-canvas');
-      if (!canvas) return;
-      const heroSection = canvas.closest('section');
-      const ctx = canvas.getContext('2d');
-      let w = 0, h = 0, dpr = 1;
-      let phase = 0;
-      let currentAmp = 34;
-      let currentSpeed = 0.022;
-      let mouseX = -9999;
-      let mouseActive = 0;
-
-      if (heroSection) {
-        heroSection.addEventListener('mousemove', (e) => {
-          const rect = heroSection.getBoundingClientRect();
-          mouseX = e.clientX - rect.left;
-          mouseActive += (1 - mouseActive) * 0.25;
-        });
-        heroSection.addEventListener('mouseleave', () => {
-          mouseActive = 0;
-        });
-      }
-
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = canvas.clientWidth;
-        h = canvas.clientHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function makeHorizontalFade(rgbaLeft, rgbaCenter, rgbaRight) {
-        const grad = ctx.createLinearGradient(0, 0, w, 0);
-        grad.addColorStop(0.0, 'rgba(255,255,255,0)');
-        grad.addColorStop(0.12, rgbaLeft);
-        grad.addColorStop(0.45, rgbaCenter);
-        grad.addColorStop(0.85, rgbaRight || rgbaLeft);
-        grad.addColorStop(1.0, 'rgba(255,255,255,0)');
-        return grad;
-      }
-
-      function waveY(x, baseRatio, tilt, f1, f2, ampMul, offset, phaseShift) {
-        const t = x / Math.max(w, 1);
-        const speechToCleanEnv = Math.sin(t * Math.PI) * (1.28 - 0.72 * t);
-        const dist = Math.abs(x - mouseX);
-        const pointerBoost = mouseActive * Math.max(0, 1 - dist / 240) * 20;
-        const harmonic = Math.sin(x * f1 + phase + offset + phaseShift)
-                       + 0.48 * Math.sin(x * f2 - phase * 1.35 + offset);
-        const base = h * baseRatio + (t - 0.5) * h * tilt;
-        return base + harmonic * (currentAmp * ampMul + pointerBoost) * speechToCleanEnv;
-      }
-
-      function drawRibbon(cfg) {
-        const step = 5;
-        const topPts = [];
-        const botPts = [];
-        for (let x = 0; x <= w; x += step) {
-          const yTop = waveY(x, cfg.yRatio, cfg.tilt, cfg.f1, cfg.f2, cfg.ampMul, cfg.offset, 0);
-          const yBot = waveY(x, cfg.yRatio + cfg.thickness, cfg.tilt, cfg.f1 * 0.92, cfg.f2 * 1.08, cfg.ampMul * 0.85, cfg.offset + 0.55, 0.4);
-          topPts.push([x, yTop]);
-          botPts.push([x, yBot]);
-        }
-
-        ctx.beginPath();
-        topPts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-        for (let i = botPts.length - 1; i >= 0; i--) {
-          ctx.lineTo(botPts[i][0], botPts[i][1]);
-        }
-        ctx.closePath();
-        ctx.fillStyle = makeHorizontalFade(cfg.fillMid, cfg.fillCenter, cfg.fillMid);
-        ctx.fill();
-
-        ctx.beginPath();
-        topPts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-        ctx.strokeStyle = makeHorizontalFade(cfg.strokeMid, cfg.strokeCenter, cfg.strokeMid);
-        ctx.lineWidth = cfg.lineWidth;
-        ctx.stroke();
-
-        if (cfg.ticks) {
-          ctx.strokeStyle = makeHorizontalFade('rgba(2, 132, 199, 0.14)', 'rgba(2, 132, 199, 0.34)', 'rgba(2, 132, 199, 0.08)');
-          ctx.lineWidth = 1.2;
-          for (let i = 3; i < topPts.length - 3; i += 3) {
-            const [x, y1] = topPts[i];
-            const y2 = botPts[i][1];
-            ctx.beginPath();
-            ctx.moveTo(x, y1);
-            ctx.lineTo(x, y2);
-            ctx.stroke();
-          }
-        }
-      }
-
-      function drawHairline(cfg) {
-        const step = 5;
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += step) {
-          const y = waveY(x, cfg.yRatio, cfg.tilt, cfg.f1, cfg.f2, cfg.ampMul, cfg.offset, 0);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = makeHorizontalFade(cfg.strokeMid, cfg.strokeCenter, cfg.strokeMid);
-        ctx.lineWidth = cfg.lineWidth;
-        ctx.stroke();
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        currentAmp += (waveTargetAmp - currentAmp) * 0.07;
-        currentSpeed += (waveTargetSpeed - currentSpeed) * 0.07;
-        phase += currentSpeed;
-
-        drawRibbon({
-          yRatio: 0.25,
-          thickness: 0.13,
-          tilt: -0.09,
-          f1: 0.0038,
-          f2: 0.0095,
-          ampMul: 1.15,
-          offset: 0.4,
-          fillCenter: 'rgba(125, 211, 252, 0.34)',
-          fillMid: 'rgba(186, 230, 253, 0.14)',
-          strokeCenter: 'rgba(2, 132, 199, 0.38)',
-          strokeMid: 'rgba(14, 165, 233, 0.14)',
-          lineWidth: 1.2,
-          ticks: false
-        });
-
-        drawRibbon({
-          yRatio: 0.44,
-          thickness: 0.09,
-          tilt: -0.06,
-          f1: 0.0048,
-          f2: 0.0126,
-          ampMul: 1.05,
-          offset: 2.1,
-          fillCenter: 'rgba(14, 165, 233, 0.18)',
-          fillMid: 'rgba(56, 189, 248, 0.07)',
-          strokeCenter: 'rgba(2, 132, 199, 0.58)',
-          strokeMid: 'rgba(2, 132, 199, 0.20)',
-          lineWidth: 1.6,
-          ticks: true
-        });
-
-        drawHairline({
-          yRatio: 0.66,
-          tilt: -0.04,
-          f1: 0.0032,
-          f2: 0.0082,
-          ampMul: 0.9,
-          offset: 4.0,
-          strokeCenter: 'rgba(71, 85, 105, 0.28)',
-          strokeMid: 'rgba(100, 116, 139, 0.10)',
-          lineWidth: 1.1
-        });
-
-        requestAnimationFrame(draw);
-      }
-
-      window.addEventListener('resize', resize);
-      resize();
-      draw();
-    })();
-
     let heroDemoRunning = false;
     function runHeroDemo() {
       if (heroDemoRunning) return;
@@ -464,16 +296,12 @@
       btn.disabled = true;
       btn.classList.add('opacity-50');
 
-      waveTargetAmp = 64;
-      waveTargetSpeed = 0.075;
       dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0';
       wave.classList.remove('hidden');
       wave.classList.add('flex');
       status.textContent = '録音中…「えっと、明日の定例なんですけど、あのー3時から、いや3時半からで…」';
 
       setTimeout(() => {
-        waveTargetAmp = 44;
-        waveTargetSpeed = 0.04;
         dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse shrink-0';
         wave.classList.add('hidden');
         wave.classList.remove('flex');
@@ -481,8 +309,6 @@
       }, 1500);
 
       setTimeout(() => {
-        waveTargetAmp = 34;
-        waveTargetSpeed = 0.022;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
         status.textContent = '「明日の定例ですが、3時半からに変更してよろしいでしょうか？」';
         btn.textContent = '↻ もう一度';
